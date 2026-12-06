@@ -20,6 +20,9 @@ class Config:
     max_per_source: int
     usd_brl: float
     prices: dict[str, dict[str, float]]
+    window_hours: int = 48
+    per_source: int = 5
+    greeting_image: str = "docs/assets/mascot-pfp.png"
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -44,6 +47,8 @@ def load_config(path: str | Path = "config.yaml") -> Config:
     models = data.get("models") or {}
     ranking = data.get("ranking") or {}
     costs = data.get("costs") or {}
+    collect = data.get("collect") or {}
+    telegram = data.get("telegram") or {}
     prices = costs.get("prices_per_million_tokens") or {}
     for model, price in prices.items():
         if not isinstance(price, dict) or not all(
@@ -62,6 +67,9 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         max_per_source=_positive_int(ranking.get("max_per_source", 2), "ranking.max_per_source"),
         usd_brl=float(usd_brl),
         prices={model: {k: float(v) for k, v in price.items()} for model, price in prices.items()},
+        window_hours=_positive_int(collect.get("window_hours", 48), "collect.window_hours"),
+        per_source=_positive_int(collect.get("per_source", 5), "collect.per_source"),
+        greeting_image=_text(telegram.get("greeting_image", "docs/assets/mascot-pfp.png"), "telegram.greeting_image"),
     )
     if config.min_items > config.max_items:
         raise ConfigError("ranking.min_items não pode ser maior que ranking.max_items")

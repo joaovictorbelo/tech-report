@@ -11,6 +11,13 @@ models:
   ranking: claude-haiku-5-5
   writing: claude-sonnet-5-5 # usado a partir do passo 4
 
+collect:
+  window_hours: 48 # candidatos publicados nas últimas N horas
+  per_source: 5 # máximo de candidatos por fonte antes do ranking
+
+telegram:
+  greeting_image: docs/assets/mascot-pfp.png # enviada antes de cada leva diária
+
 ranking:
   min_items: 5 # por eixo; o modelo devolve menos se faltar conteúdo que valha a pena
   max_items: 8

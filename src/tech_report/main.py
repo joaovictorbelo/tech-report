@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import collector, ranker, telegram
+from . import collector, messages, ranker, telegram
 from .config import ConfigError, load_config
 from .llm import AnthropicLLM, LLMError
 from .sources import SourcesError, load_sources
@@ -29,8 +29,18 @@ def _env(name: str) -> str:
     return value
 
 
-def _send(text: str) -> None:
-    telegram.send_message(_env("TELEGRAM_BOT_TOKEN"), _env("TELEGRAM_CHAT_ID"), text)
+def _send(text: str, parse_mode: str | None = None) -> None:
+    telegram.send_message(_env("TELEGRAM_BOT_TOKEN"), _env("TELEGRAM_CHAT_ID"), text, parse_mode)
+
+
+def _send_greeting(image: str, caption: str) -> None:
+    """Envia a imagem do bot com a legenda; se a imagem falhar, manda só o texto."""
+    path = Path(__file__).resolve().parents[2] / image
+    try:
+        telegram.send_photo(_env("TELEGRAM_BOT_TOKEN"), _env("TELEGRAM_CHAT_ID"), path, caption, "HTML")
+    except (telegram.TelegramError, OSError) as error:
+        print(f"AVISO imagem de bom dia não enviada ({error}); enviando só o texto")
+        _send(caption, "HTML")
 
 
 def hello(args: argparse.Namespace) -> int:
@@ -64,13 +74,16 @@ def discover_chat_id(args: argparse.Namespace) -> int:
 
 
 def collect(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    hours = args.hours or config.window_hours
+    per_source = args.per_source or config.per_source
     sources = load_sources(args.sources)
     now = datetime.now(timezone.utc)
-    result = collector.collect(sources, now=now, hours=args.hours, per_source=args.per_source)
+    result = collector.collect(sources, now=now, hours=hours, per_source=per_source)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
-        json.dumps(collector.to_json(result, now, args.hours), ensure_ascii=False, indent=2),
+        json.dumps(collector.to_json(result, now, hours), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     counts = " · ".join(f"{axis}: {len(items)}" for axis, items in result.items.items())
@@ -78,26 +91,13 @@ def collect(args: argparse.Namespace) -> int:
     for name, message in result.errors:
         print(f"ERRO {name}: {message}")
     if args.notify:
-        lines = [f"Tech Report: {result.total} candidatos nas últimas {args.hours}h.", counts]
+        lines = [f"Tech Report: {result.total} candidatos nas últimas {hours}h.", counts]
         if result.errors:
             names = ", ".join(name for name, _ in result.errors)
             lines.append(f"Feeds com erro ({len(result.errors)}): {names}")
         _send("\n".join(lines))
     # Só falha a rotina se nenhum feed respondeu; um feed fora do ar não derruba o resto.
     return 1 if sources and len(result.errors) == len(sources) else 0
-
-
-TELEGRAM_LIMIT = 4000  # margem sob o limite de 4096 caracteres
-
-
-def _format_axis_message(axis: str, items: list[dict]) -> str:
-    text = f"{ranker.AXIS_LABELS[axis]} ({len(items)})"
-    for number, item in enumerate(items, start=1):
-        entry = f"\n\n{number}. {item['title']}\n   {item['reason']}\n   {item['url']}"
-        if len(text) + len(entry) > TELEGRAM_LIMIT:
-            break
-        text += entry
-    return text
 
 
 def rank(args: argparse.Namespace) -> int:
@@ -125,10 +125,12 @@ def rank(args: argparse.Namespace) -> int:
     for warning in result.warnings:
         print(f"AVISO {warning}")
     if args.notify:
-        _send(f"Tech Report: ranking de hoje, {result.total} itens.\nCusto estimado: R$ {brl:.3f}")
+        now = datetime.now(timezone.utc)
+        counts = {axis: len(items) for axis, items in result.items.items()}
+        _send_greeting(config.greeting_image, messages.greeting_caption(now, counts))
         for axis, items in result.items.items():
             if items:
-                _send(_format_axis_message(axis, items))
+                _send(messages.axis_message(axis, items, now), "HTML")
     return 0
 
 
@@ -164,9 +166,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     collect_parser = commands.add_parser("collect")
     collect_parser.add_argument("--sources", default="sources.yaml")
+    collect_parser.add_argument("--config", default="config.yaml")
     collect_parser.add_argument("--out", default="out/candidates.json")
-    collect_parser.add_argument("--hours", type=int, default=24)
-    collect_parser.add_argument("--per-source", type=int, default=5)
+    collect_parser.add_argument("--hours", type=int, default=None, help="padrão: collect.window_hours")
+    collect_parser.add_argument("--per-source", type=int, default=None, help="padrão: collect.per_source")
     collect_parser.add_argument("--notify", action="store_true", help="resume a coleta no Telegram")
     collect_parser.set_defaults(run=collect)
 

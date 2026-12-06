@@ -1,0 +1,65 @@
+"""Formatação das mensagens do Telegram (HTML). Funções puras, sem rede."""
+
+import html
+from datetime import datetime, timedelta, timezone
+
+BRT = timezone(timedelta(hours=-3))
+WEEKDAYS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+MONTHS = [
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]
+AXIS_TITLES = {
+    "ia": "🤖 IA aplicada",
+    "dados": "📊 Dados e ML",
+    "dev": "💻 Desenvolvimento",
+    "carreira": "🚀 Carreira e mercado",
+}
+AXIS_SHORT = {"ia": "IA", "dados": "Dados", "dev": "Dev", "carreira": "Carreira"}
+TELEGRAM_LIMIT = 4000  # margem sob o limite de 4096 caracteres
+
+
+def format_date(now: datetime) -> str:
+    local = now.astimezone(BRT)
+    return f"{WEEKDAYS[local.weekday()].capitalize()}, {local.day} de {MONTHS[local.month - 1]}"
+
+
+def relative_time(published: str | None, now: datetime) -> str:
+    if not published:
+        return ""
+    hours = int((now - datetime.fromisoformat(published)).total_seconds() // 3600)
+    if hours < 1:
+        return "há menos de 1 h"
+    if hours < 24:
+        return f"há {hours} h"
+    days = hours // 24
+    return "há 1 dia" if days == 1 else f"há {days} dias"
+
+
+def greeting_caption(now: datetime, counts: dict[str, int]) -> str:
+    head = f"☀️ <b>Bom dia!</b> {format_date(now)}"
+    total = sum(counts.values())
+    if total == 0:
+        return f"{head}\nHoje não achei novidades que valham a leitura."
+    parts = " · ".join(f"{AXIS_SHORT[axis]} {n}" for axis, n in counts.items() if n)
+    noun = "item" if total == 1 else "itens"
+    return f"{head}\n{total} {noun} para hoje: {parts}"
+
+
+def format_item(number: int, item: dict, now: datetime) -> str:
+    title = html.escape(item["title"])
+    url = html.escape(item["url"], quote=True)
+    meta = " · ".join(
+        part for part in (html.escape(item["source"]), relative_time(item.get("published"), now)) if part
+    )
+    return f'<b>{number}. <a href="{url}">{title}</a></b>\n<i>{meta}</i>\n💡 {html.escape(item["reason"])}'
+
+
+def axis_message(axis: str, items: list[dict], now: datetime) -> str:
+    text = f"<b>{AXIS_TITLES[axis]}</b>"
+    for number, item in enumerate(items, start=1):
+        entry = "\n\n" + format_item(number, item, now)
+        if len(text) + len(entry) > TELEGRAM_LIMIT:
+            break
+        text += entry
+    return text

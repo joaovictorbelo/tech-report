@@ -23,7 +23,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | Passo | Situação |
 | --- | --- |
 | 1. Esqueleto (bot, secrets, cron) | feito |
-| 2. Coletor RSS (`sources.yaml`, dedup, janela 24h) | feito |
+| 2. Coletor RSS (`sources.yaml`, dedup, janela de 48h) | feito |
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
 | 4. Resumo em PT-BR com "por que importa" e link | pendente |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
@@ -31,8 +31,12 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
 | 8. Duas semanas de uso real e ajuste | pendente |
 
-Ideias anotadas para ajuste: a janela de 24h rende poucos candidatos em dias parados
-(~16 num domingo, o que deixou o ranking com 8 itens no total, abaixo de 5 por eixo). Considerar 48h com dedup contra o histórico quando ele existir.
+Janela subiu de 24h para 48h (`collect.window_hours` em `config.yaml`), porque 24h rendeu só ~16
+candidatos num domingo. Com 48h o mesmo item pode reaparecer em dois dias seguidos até o passo 5
+criar o histórico para filtrar repetidos.
+
+Mensagens do Telegram: imagem do bot com legenda de bom dia (`telegram.greeting_image`),
+depois uma mensagem HTML por eixo, em `src/tech_report/messages.py`.
 
 ## Comandos
 

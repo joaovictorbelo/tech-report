@@ -29,6 +29,12 @@ class LoadConfigTest(unittest.TestCase):
         self.assertEqual((config.min_items, config.max_items, config.max_per_source), (2, 4, 1))
         self.assertEqual(config.prices["modelo-a"], {"input": 1.0, "output": 2.0})
 
+    def test_collect_and_telegram_defaults_and_overrides(self):
+        default = load(VALID)
+        self.assertEqual((default.window_hours, default.per_source), (48, 5))
+        custom = load(VALID + "collect: {window_hours: 72, per_source: 3}\ntelegram: {greeting_image: a/b.png}\n")
+        self.assertEqual((custom.window_hours, custom.per_source, custom.greeting_image), (72, 3, "a/b.png"))
+
     def test_rejects_min_greater_than_max(self):
         with self.assertRaisesRegex(ConfigError, "min_items"):
             load(VALID.replace("min_items: 2, max_items: 4", "min_items: 9, max_items: 4"))
