@@ -37,7 +37,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 2. Coletor RSS (`sources.yaml`, dedup, janela de 48h) | feito |
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
 | 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); envio por e-mail testado no Actions, com mascote inline funcionando; falta o usuário avaliar qualidade e tamanho dos textos |
-| 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
+| 5. Habilidade do dia (`skills.yaml`, `history.json`) | código e testes prontos (115 testes); falta o teste real no Actions e o usuário avaliar a lição |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
 | 8. Duas semanas de uso real e ajuste | pendente |
@@ -51,6 +51,15 @@ depois uma ou mais mensagens HTML por eixo (quebra entre itens acima de 4000 car
 `src/tech_report/messages.py`. Textos escritos em `writer.py`; texto dos artigos em `article.py`;
 metas em `writing:` do `config.yaml`. O passo 6 deve mover o texto completo para o Pages.
 
+Habilidade do dia: `skills.yaml` (38 habilidades, ordem = ordem de estudo; links opcionais, só
+fontes conhecidas) + `history.json`. `skills.pick` gira entre as áreas, pega a primeira ainda não
+vista e, esgotadas, repete a mais antiga; nova execução no mesmo dia repete a mesma habilidade. O
+Sonnet escreve a lição (`lesson.py`, sem criar links); links do `skills.yaml` que dão 404 são
+descartados. Falha na lição vira aviso, o resumo sai mesmo assim. `write --notify` grava em
+`history.json` (habilidade + links enviados, 30 dias) só depois de algum canal entregar; o
+`collect` remove candidatos enviados nos últimos 14 dias (os de hoje não contam). O workflow
+`daily` commita o `history.json` (permissão `contents: write`), o que também mantém o cron vivo.
+
 Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
 
 ## Comandos
@@ -61,6 +70,7 @@ PYTHONPATH=src python -m unittest discover -s tests
 PYTHONPATH=src python -m tech_report collect          # grava out/candidates.json
 PYTHONPATH=src python -m tech_report rank             # lê out/candidates.json, grava out/ranked.json
 PYTHONPATH=src python -m tech_report write [--notify] # lê out/ranked.json, grava out/written.json
+PYTHONPATH=src python -m tech_report write --history history.json --skills skills.yaml  # opções de histórico e habilidades
 PYTHONPATH=src python -m tech_report preview          # out/written.json -> out/email.html (sem enviar)
 PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
 ```

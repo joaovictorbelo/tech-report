@@ -66,7 +66,58 @@ def _counts_line(counts: dict[str, int]) -> str:
     return " · ".join(f"{AXIS_SHORT[axis]} {n}" for axis, n in counts.items() if n)
 
 
-def render(items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None = None) -> Rendered:
+def _skill_html(skill: dict) -> str:
+    def para(text: str, extra: str = "") -> str:
+        return f'<p style="margin:0 0 10px;font-size:15px;line-height:1.55;color:{INK};{extra}">{html.escape(text)}</p>'
+
+    steps = "".join(
+        f'<li style="margin:0 0 6px;font-size:15px;line-height:1.5;color:{INK};">{html.escape(step)}</li>'
+        for step in skill["steps"]
+    )
+    body = [
+        f'<p style="margin:0 0 4px;font-size:17px;font-weight:700;color:{NAVY};">{html.escape(skill["name"])}</p>',
+        f'<p style="margin:0 0 10px;font-size:13px;color:{MUTED};">{html.escape(AXIS_SHORT[skill["area"]])} · {html.escape(skill["level"])}</p>',
+        para(skill["what"]),
+    ]
+    if skill.get("why"):
+        body.append(
+            f'<p style="margin:0 0 10px;padding:8px 12px;font-size:14px;line-height:1.5;color:{INK};'
+            f'background:#FFF6DB;border-left:3px solid {AMBER};">💡 {html.escape(skill["why"])}</p>'
+        )
+    body.append(f'<p style="margin:0 0 6px;font-size:14px;font-weight:700;color:{NAVY};">Prática (15 a 25 min)</p>')
+    body.append(f'<ol style="margin:0 0 10px;padding-left:22px;">{steps}</ol>')
+    if skill.get("check"):
+        body.append(para("Teste-se: " + skill["check"], "font-style:italic;"))
+    if skill.get("links"):
+        links = "".join(
+            f'<li style="margin:0 0 4px;font-size:14px;"><a href="{html.escape(link["url"], quote=True)}" '
+            f'style="color:{NAVY};font-weight:600;">{html.escape(link["title"])}</a></li>'
+            for link in skill["links"]
+        )
+        body.append(f'<p style="margin:0 0 6px;font-size:14px;font-weight:700;color:{NAVY};">Para aprofundar</p>')
+        body.append(f'<ul style="margin:0;padding-left:22px;">{links}</ul>')
+    header = (
+        f'<tr><td style="padding:14px 24px;background:{AMBER};color:{NAVY};font-family:{FONT};'
+        f'font-size:16px;font-weight:700;">🎯 Habilidade do dia</td></tr>'
+    )
+    return header + f'<tr><td style="padding:18px 24px;font-family:{FONT};">' + "".join(body) + "</td></tr>"
+
+
+def _skill_text(skill: dict) -> list[str]:
+    lines = ["HABILIDADE DO DIA", "", f"{skill['name']} ({AXIS_SHORT[skill['area']]} · {skill['level']})", skill["what"]]
+    if skill.get("why"):
+        lines.append(f"-> {skill['why']}")
+    lines += ["", "Prática (15 a 25 min):"] + [f"{n}. {step}" for n, step in enumerate(skill["steps"], start=1)]
+    if skill.get("check"):
+        lines += ["", f"Teste-se: {skill['check']}"]
+    if skill.get("links"):
+        lines += ["", "Para aprofundar:"] + [f"- {link['title']}: {link['url']}" for link in skill["links"]]
+    return lines + [""]
+
+
+def render(
+    items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None = None, skill: dict | None = None
+) -> Rendered:
     counts = {axis: len(items) for axis, items in items_by_axis.items()}
     total = sum(counts.values())
     date = format_date(now)
@@ -75,6 +126,7 @@ def render(items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float 
     summary = f"{total} {noun} para hoje: {_counts_line(counts)}" if total else "Hoje não achei novidades que valham a leitura."
 
     sections = "".join(_axis_html(axis, items, now) for axis, items in items_by_axis.items() if items)
+    sections += _skill_html(skill) if skill else ""
     footer_cost = f" · custo do dia R$ {cost_brl:.2f}".replace(".", ",") if cost_brl is not None else ""
     document = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -107,5 +159,7 @@ Tech Report · resumo automático{footer_cost}. Os textos são gerados por IA a 
             if why:
                 lines.append(f"-> {why}")
             lines += [item["url"], ""]
+    if skill:
+        lines += _skill_text(skill)
     lines.append("Tech Report · resumo automático gerado por IA; confira os links.")
     return Rendered(subject=subject, html=document, text="\n".join(lines))

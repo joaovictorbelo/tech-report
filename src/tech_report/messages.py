@@ -63,6 +63,24 @@ def format_item(number: int, item: dict, now: datetime) -> str:
     return f"{head}\n{body}"
 
 
+def skill_message(skill: dict) -> str:
+    """Mensagem HTML da habilidade do dia (Telegram)."""
+    head = f"🎯 <b>Habilidade do dia: {html.escape(skill['name'])}</b>\n<i>{html.escape(AXIS_SHORT[skill['area']])} · {html.escape(skill['level'])}</i>"
+    parts = [head, html.escape(skill["what"])]
+    if skill.get("why"):
+        parts.append(f"💡 {html.escape(skill['why'])}")
+    steps = "\n".join(f"{n}. {html.escape(step)}" for n, step in enumerate(skill["steps"], start=1))
+    parts.append(f"<b>Prática (15 a 25 min)</b>\n{steps}")
+    if skill.get("check"):
+        parts.append(f"<b>Teste-se:</b> {html.escape(skill['check'])}")
+    if skill.get("links"):
+        links = "\n".join(
+            f'• <a href="{html.escape(link["url"], quote=True)}">{html.escape(link["title"])}</a>' for link in skill["links"]
+        )
+        parts.append(f"<b>Para aprofundar</b>\n{links}")
+    return "\n\n".join(parts)
+
+
 def axis_messages(axis: str, items: list[dict], now: datetime) -> list[str]:
     """Monta as mensagens de um eixo, quebrando entre itens para caber no limite do Telegram."""
     title = AXIS_TITLES[axis]

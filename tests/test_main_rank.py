@@ -94,7 +94,7 @@ class WriteCommandTest(unittest.TestCase):
                 main, "_send_greeting", side_effect=lambda image, caption: greetings.append((image, caption))
             ):
                 code = main.main(
-                    ["write", "--config", str(config), "--ranked", str(ranked), "--out", str(out), "--notify"]
+                    ["write", "--config", str(config), "--ranked", str(ranked), "--out", str(out), "--notify", "--history", str(Path(folder) / "h.json"), "--skills", str(root / "skills.yaml")]
                 )
             data = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual(code, 0)
@@ -126,7 +126,7 @@ class EmailDeliveryTest(unittest.TestCase):
             ), mock.patch.object(main, "_notify_email", side_effect=email_effect) as email, mock.patch.object(
                 main, "_notify_telegram", side_effect=telegram_effect
             ) as tele:
-                code = main.main(["write", "--config", str(config), "--ranked", str(ranked), "--out", str(out), "--notify"])
+                code = main.main(["write", "--config", str(config), "--ranked", str(ranked), "--out", str(out), "--notify", "--history", str(Path(folder) / "h.json"), "--skills", str(root / "skills.yaml")])
         return code, email, tele
 
     def test_email_only_does_not_touch_telegram(self):

@@ -1,0 +1,238 @@
+# Mapa de habilidades para a "habilidade do dia".
+# A ordem dentro de cada área é a ordem sugerida de estudo. A rotina gira entre as áreas e escolhe
+# a primeira habilidade ainda não vista; quando todas já saíram, repete a que saiu há mais tempo.
+#
+# area:  ia | dados | dev | design | carreira
+# level: básico | intermediário | avançado
+# goal:  o que a pessoa deve conseguir fazer depois (o modelo usa isto para escrever a lição)
+# links: opcional, só fontes que você conhece. O modelo NUNCA cria links; links que derem 404 são
+#        descartados antes do envio.
+
+skills:
+  # IA aplicada
+  - id: prompt-basics
+    area: ia
+    name: Engenharia de prompt
+    level: básico
+    goal: Escrever instruções claras com contexto, exemplos e formato de saída definido, e comparar versões de um prompt.
+    links:
+      - {title: "Guia de engenharia de prompt (Anthropic)", url: "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview"}
+  - id: structured-output
+    area: ia
+    name: Saída estruturada com tool use
+    level: intermediário
+    goal: Fazer o modelo devolver JSON validado por schema e tratar respostas inválidas.
+    links:
+      - {title: "Tool use (Anthropic)", url: "https://docs.claude.com/en/docs/build-with-claude/tool-use/overview"}
+  - id: llm-evals
+    area: ia
+    name: Avaliação (evals) de LLMs
+    level: intermediário
+    goal: Montar um conjunto de casos de teste a partir de exemplos reais e medir regressões ao mudar prompt ou modelo.
+  - id: prompt-injection
+    area: ia
+    name: Prompt injection e dados não confiáveis
+    level: intermediário
+    goal: Tratar conteúdo externo como dado, limitar o que o modelo pode fazer e validar saídas antes de agir.
+  - id: embeddings-search
+    area: ia
+    name: Embeddings e busca semântica
+    level: intermediário
+    goal: Gerar embeddings, buscar por similaridade e saber quando a busca por palavra-chave ainda ganha.
+  - id: rag-basics
+    area: ia
+    name: RAG, do chunking à avaliação
+    level: intermediário
+    goal: Montar um fluxo de recuperação e geração e medir se a resposta usa os trechos certos.
+  - id: context-management
+    area: ia
+    name: Gestão de contexto e custo
+    level: intermediário
+    goal: Reduzir tokens com cache, resumos e modelos menores sem perder qualidade.
+  - id: agent-loop
+    area: ia
+    name: Agentes e o loop de ferramentas
+    level: avançado
+    goal: Projetar um agente com ferramentas, estado, limites de passos e critérios de parada.
+
+  # Dados e ML
+  - id: sql-windows
+    area: dados
+    name: SQL com funções de janela
+    level: intermediário
+    goal: Usar ROW_NUMBER, LAG e somas acumuladas para resolver problemas de ranking e séries.
+  - id: model-metrics
+    area: dados
+    name: Métricas de classificação
+    level: básico
+    goal: Escolher entre precisão, recall, F1 e curvas PR ou ROC conforme o custo de cada erro.
+    links:
+      - {title: "Avaliação de modelos (scikit-learn)", url: "https://scikit-learn.org/stable/modules/model_evaluation.html"}
+  - id: cross-validation
+    area: dados
+    name: Validação cruzada e vazamento de dados
+    level: intermediário
+    goal: Validar um modelo sem vazar informação do teste para o treino.
+    links:
+      - {title: "Validação cruzada (scikit-learn)", url: "https://scikit-learn.org/stable/modules/cross_validation.html"}
+  - id: dimensional-modeling
+    area: dados
+    name: Modelagem dimensional (star schema)
+    level: intermediário
+    goal: Separar fatos e dimensões e desenhar um modelo que responda perguntas de negócio.
+  - id: data-quality
+    area: dados
+    name: Qualidade de dados e data contracts
+    level: intermediário
+    goal: Definir checagens e contratos entre quem produz e quem consome os dados.
+  - id: pandas-vectorized
+    area: dados
+    name: pandas vetorizado
+    level: básico
+    goal: Trocar loops por operações vetorizadas e medir o ganho de desempenho.
+  - id: feature-engineering
+    area: dados
+    name: Engenharia de atributos
+    level: intermediário
+    goal: Criar atributos úteis a partir de datas, textos e categorias e testar se ajudam o modelo.
+  - id: ab-testing
+    area: dados
+    name: Testes A/B
+    level: intermediário
+    goal: Definir hipótese, métrica e tamanho de amostra, e interpretar o resultado sem se enganar.
+  - id: idempotent-pipelines
+    area: dados
+    name: Pipelines idempotentes e orquestração
+    level: avançado
+    goal: Projetar tarefas que podem rodar de novo sem duplicar dados nem quebrar o histórico.
+
+  # Desenvolvimento
+  - id: http-caching
+    area: dev
+    name: Cache HTTP
+    level: básico
+    goal: Usar Cache-Control, ETag e validação para reduzir requisições sem servir dado velho.
+    links:
+      - {title: "Cache HTTP (MDN)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching"}
+  - id: git-rebase
+    area: dev
+    name: "Git avançado: rebase e histórico limpo"
+    level: intermediário
+    goal: Reorganizar commits com rebase interativo e resolver conflitos com segurança.
+    links:
+      - {title: "Pro Git (livro)", url: "https://git-scm.com/book/en/v2"}
+  - id: typescript-narrowing
+    area: dev
+    name: "TypeScript: narrowing e uniões discriminadas"
+    level: intermediário
+    goal: Modelar estados com tipos que tornam combinações inválidas impossíveis.
+    links:
+      - {title: "Narrowing (TypeScript)", url: "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"}
+  - id: postgres-explain
+    area: dev
+    name: Índices e EXPLAIN no Postgres
+    level: intermediário
+    goal: Ler um plano de execução e decidir se um índice ajuda.
+    links:
+      - {title: "Usando EXPLAIN (PostgreSQL)", url: "https://www.postgresql.org/docs/current/using-explain.html"}
+  - id: web-vitals
+    area: dev
+    name: Core Web Vitals
+    level: intermediário
+    goal: Medir LCP, INP e CLS de uma página e corrigir o maior gargalo.
+    links:
+      - {title: "Web Vitals (web.dev)", url: "https://web.dev/articles/vitals"}
+  - id: owasp-top10
+    area: dev
+    name: OWASP Top 10
+    level: básico
+    goal: Reconhecer as falhas mais comuns de aplicações web e como preveni-las no código.
+    links:
+      - {title: "OWASP Top Ten", url: "https://owasp.org/www-project-top-ten/"}
+  - id: test-strategy
+    area: dev
+    name: Estratégia de testes
+    level: intermediário
+    goal: Decidir o que testar com testes unitários, de integração e ponta a ponta, e o que não vale testar.
+  - id: api-idempotency
+    area: dev
+    name: Design de APIs e idempotência
+    level: avançado
+    goal: Projetar endpoints seguros para repetição, com chaves de idempotência e erros claros.
+  - id: observability
+    area: dev
+    name: "Observabilidade: logs, métricas e traces"
+    level: avançado
+    goal: Instrumentar um serviço para responder "por que está lento?" sem adivinhar.
+
+  # Design
+  - id: nielsen-heuristics
+    area: design
+    name: Heurísticas de usabilidade de Nielsen
+    level: básico
+    goal: Avaliar uma tela com as 10 heurísticas e priorizar o que corrigir.
+    links:
+      - {title: "10 heurísticas de usabilidade (NN/g)", url: "https://www.nngroup.com/articles/ten-usability-heuristics/"}
+  - id: visual-hierarchy
+    area: design
+    name: Hierarquia visual e tipografia
+    level: básico
+    goal: Guiar o olhar com tamanho, peso, espaçamento e contraste.
+  - id: color-contrast
+    area: design
+    name: Cor e contraste acessível
+    level: básico
+    goal: Escolher cores que passam nos critérios de contraste e funcionam sem depender só da cor.
+    links:
+      - {title: "Verificador de contraste (WebAIM)", url: "https://webaim.org/resources/contrastchecker/"}
+  - id: usability-testing
+    area: design
+    name: Teste de usabilidade com poucos usuários
+    level: intermediário
+    goal: Planejar tarefas, observar 5 pessoas e transformar o que viu em melhorias.
+    links:
+      - {title: "Quantos usuários testar (NN/g)", url: "https://www.nngroup.com/articles/how-many-test-users/"}
+  - id: design-tokens
+    area: design
+    name: Design tokens e design systems
+    level: intermediário
+    goal: Definir tokens de cor, tipografia e espaçamento e usá-los de forma consistente no código e no design.
+  - id: responsive-layout
+    area: design
+    name: Layout responsivo com Grid e Flexbox
+    level: básico
+    goal: Montar um layout que se adapta de celular a desktop sem quebrar.
+    links:
+      - {title: "CSS Grid (MDN)", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"}
+
+  # Carreira
+  - id: star-stories
+    area: carreira
+    name: Histórias STAR para entrevistas
+    level: básico
+    goal: Contar uma experiência com situação, tarefa, ação e resultado em até dois minutos.
+  - id: technical-writing
+    area: carreira
+    name: Escrita técnica e RFCs
+    level: intermediário
+    goal: Propor uma mudança por escrito, com problema, alternativas e decisão.
+  - id: portfolio-case
+    area: carreira
+    name: Estudo de caso de portfólio
+    level: intermediário
+    goal: Transformar um projeto em uma história com contexto, decisões, resultado e aprendizado.
+  - id: scoping-estimates
+    area: carreira
+    name: Estimativa e definição de escopo
+    level: intermediário
+    goal: Quebrar um trabalho em partes, apontar riscos e dar uma estimativa com faixa de incerteza.
+  - id: feedback
+    area: carreira
+    name: Pedir e dar feedback
+    level: básico
+    goal: Pedir feedback específico e responder a ele de forma útil.
+  - id: system-design-basics
+    area: carreira
+    name: Fundamentos de system design
+    level: avançado
+    goal: Explicar, para um problema simples, componentes, gargalos e trade-offs.

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # para commitar o history.json
 
 concurrency:
   group: daily
@@ -40,6 +40,18 @@ jobs:
         run: python -m tech_report rank
       - name: Escrever os itens e enviar (delivery.channels)
         run: python -m tech_report write --notify
+      - name: Salvar histórico
+        run: |
+          git config user.name "tech-report-bot"
+          git config user.email "tech-report-bot@users.noreply.github.com"
+          git add history.json
+          if git diff --cached --quiet; then
+            echo "Histórico sem mudanças."
+          else
+            git commit -m "Histórico de $(date -u +%F)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Avisar falha
         if: failure()
         run: python -m tech_report alert

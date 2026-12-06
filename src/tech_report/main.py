@@ -19,9 +19,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import article, collector, email_template, mailer, messages, ranker, telegram, writer
+from . import article, collector, email_template, history, lesson, mailer, messages, ranker, skills, telegram, writer
 from .config import ConfigError, load_config
-from .llm import AnthropicLLM, LLMError
+from .llm import AnthropicLLM, LLMError, Usage
+from .skills import SkillsError
 from .sources import SourcesError, load_sources
 
 
@@ -101,6 +102,18 @@ def discover_chat_id(args: argparse.Namespace) -> int:
     return 0
 
 
+def _drop_already_sent(path: Path, history_path: str, now: datetime) -> int:
+    """Remove dos candidatos gravados os links que o histórico mostra como já enviados."""
+    if not Path(history_path).exists():
+        return 0
+    data = json.loads(path.read_text(encoding="utf-8"))
+    kept, removed = history.filter_candidates(data["items"], history.seen_urls(history.load(history_path), now))
+    if removed:
+        data["items"] = kept
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return removed
+
+
 def collect(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     hours = args.hours or config.window_hours
@@ -116,6 +129,9 @@ def collect(args: argparse.Namespace) -> int:
     )
     counts = " · ".join(f"{axis}: {len(items)}" for axis, items in result.items.items())
     print(f"{result.total} candidatos de {result.read} itens lidos ({counts}). Saída: {out}")
+    repeated = _drop_already_sent(out, args.history, now)
+    if repeated:
+        print(f"{repeated} candidatos já enviados nos últimos {history.DEDUPE_DAYS} dias foram removidos.")
     for name, message in result.errors:
         print(f"ERRO {name}: {message}")
     if args.notify:
@@ -155,32 +171,36 @@ def rank(args: argparse.Namespace) -> int:
     return 0
 
 
-def _notify_telegram(config, items_by_axis: dict[str, list[dict]], now: datetime) -> None:
+def _notify_telegram(config, items_by_axis: dict[str, list[dict]], now: datetime, skill: dict | None = None) -> None:
     counts = {axis: len(items) for axis, items in items_by_axis.items()}
     _send_greeting(config.greeting_image, messages.greeting_caption(now, counts))
     for axis, items in items_by_axis.items():
         if items:
             for text in messages.axis_messages(axis, items, now):
                 _send(text, "HTML")
+    if skill:
+        _send(messages.skill_message(skill), "HTML")
 
 
-def _notify_email(config, items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None) -> None:
+def _notify_email(
+    config, items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None, skill: dict | None = None
+) -> None:
     settings = mailer.settings_from_env()
-    rendered = email_template.render(items_by_axis, now, cost_brl)
+    rendered = email_template.render(items_by_axis, now, cost_brl, skill)
     image = Path(__file__).resolve().parents[2] / config.greeting_image
     message = mailer.build_message(settings, rendered.subject, rendered.text, rendered.html, (email_template.MASCOT_CID, image))
     mailer.send(message, settings)
     print(f"E-mail enviado: {rendered.subject}")
 
 
-def _notify(config, items_by_axis: dict[str, list[dict]], cost_brl: float | None = None) -> int:
+def _notify(config, items_by_axis: dict[str, list[dict]], cost_brl: float | None = None, skill: dict | None = None) -> int:
     """Entrega pelos canais do config. Devolve quantos canais entregaram."""
     now = datetime.now(timezone.utc)
     return _run_channels(
         config.channels,
         {
-            "email": lambda: _notify_email(config, items_by_axis, now, cost_brl),
-            "telegram": lambda: _notify_telegram(config, items_by_axis, now),
+            "email": lambda: _notify_email(config, items_by_axis, now, cost_brl, skill),
+            "telegram": lambda: _notify_telegram(config, items_by_axis, now, skill),
         },
     )
 
@@ -218,7 +238,9 @@ def test_email(args: argparse.Namespace) -> int:
 
 def preview(args: argparse.Namespace) -> int:
     written = json.loads(Path(args.written).read_text(encoding="utf-8"))
-    rendered = email_template.render(written["items"], datetime.now(timezone.utc), written.get("cost", {}).get("total_brl"))
+    rendered = email_template.render(
+        written["items"], datetime.now(timezone.utc), written.get("cost", {}).get("total_brl"), written.get("skill")
+    )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     html = rendered.html.replace("cid:" + email_template.MASCOT_CID, args.image)
@@ -226,6 +248,23 @@ def preview(args: argparse.Namespace) -> int:
     out.with_suffix(".txt").write_text(rendered.text, encoding="utf-8")
     print(f"{rendered.subject}\nSaída: {out} e {out.with_suffix('.txt')}")
     return 0
+
+
+def _skill_of_the_day(llm, config, skills_path: str, past: dict, now: datetime) -> tuple[dict | None, Usage, list[str]]:
+    """Escolhe e escreve a habilidade do dia. Qualquer falha vira aviso: o resumo sai mesmo sem ela."""
+    try:
+        skill = skills.pick(skills.load_skills(skills_path), past["skills"], history.today(now))
+        urls = [link.url for link in skill.links]
+        checked = article.fetch_articles(urls, max_chars=200) if urls else []
+        links = [
+            {"title": link.title, "url": link.url} for link, content in zip(skill.links, checked) if content is not None
+        ]
+        dropped = len(urls) - len(links)
+        data, usage = lesson.write_lesson(llm, config, skill)
+    except (SkillsError, LLMError, OSError) as error:
+        return None, Usage(), [f"habilidade do dia indisponível: {error}"]
+    warnings = [f"habilidade {skill.id}: {dropped} link(s) removido(s), não existem mais"] if dropped else []
+    return {"id": skill.id, "area": skill.area, "name": skill.name, "level": skill.level, "links": links, **data}, usage, warnings
 
 
 def write(args: argparse.Namespace) -> int:
@@ -240,22 +279,28 @@ def write(args: argparse.Namespace) -> int:
             warnings.append(f"{axis}: link removido, não existe mais: {item['source']}")
             continue
         kept[axis].append({**item, "content": content})
-    result = writer.write_all(AnthropicLLM(), config, kept)
-    usd, brl = ranker.cost(result.usage, config.writing_model, config)
+    llm = AnthropicLLM()
+    result = writer.write_all(llm, config, kept)
+    now = datetime.now(timezone.utc)
+    past = history.load(args.history)
+    skill, skill_usage, skill_warnings = _skill_of_the_day(llm, config, args.skills, past, now)
+    usage = result.usage + skill_usage
+    usd, brl = ranker.cost(usage, config.writing_model, config)
     ranking_cost = ranked.get("cost", {})
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model": config.writing_model,
         "items": result.items,
+        "skill": skill,
         "cost": {
-            "input_tokens": result.usage.input_tokens,
-            "output_tokens": result.usage.output_tokens,
+            "input_tokens": usage.input_tokens,
+            "output_tokens": usage.output_tokens,
             "usd": round(usd, 6),
             "brl": round(brl, 4),
             "ranking_brl": ranking_cost.get("brl", 0),
             "total_brl": round(brl + ranking_cost.get("brl", 0), 4),
         },
-        "warnings": ranked.get("warnings", []) + warnings + result.warnings,
+        "warnings": ranked.get("warnings", []) + warnings + result.warnings + skill_warnings,
     }
     path = Path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -266,11 +311,16 @@ def write(args: argparse.Namespace) -> int:
         f"Custo: escrita R$ {brl:.3f} + ranking R$ {ranking_cost.get('brl', 0):.3f} = R$ {out['cost']['total_brl']:.3f}. "
         f"Saída: {path}"
     )
-    for warning in warnings + result.warnings:
+    print(f"Habilidade do dia: {skill['name']}" if skill else "Habilidade do dia: nenhuma")
+    for warning in warnings + result.warnings + skill_warnings:
         print(f"AVISO {warning}")
-    if args.notify and not _notify(config, result.items, out["cost"]["total_brl"]):
-        print("Erro: nenhum canal entregou o resumo")
-        return 1
+    if args.notify:
+        if not _notify(config, result.items, out["cost"]["total_brl"], skill):
+            print("Erro: nenhum canal entregou o resumo")
+            return 1
+        urls = [item["url"] for items in result.items.values() for item in items]
+        history.save(args.history, history.record(past, now, urls, skill["id"] if skill else None), now)
+        print(f"Histórico atualizado: {args.history}")
     return 0
 
 
@@ -311,6 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     collect_parser.add_argument("--hours", type=int, default=None, help="padrão: collect.window_hours")
     collect_parser.add_argument("--per-source", type=int, default=None, help="padrão: collect.per_source")
     collect_parser.add_argument("--notify", action="store_true", help="resume a coleta no Telegram")
+    collect_parser.add_argument("--history", default="history.json")
     collect_parser.set_defaults(run=collect)
 
     rank_parser = commands.add_parser("rank")
@@ -323,6 +374,8 @@ def build_parser() -> argparse.ArgumentParser:
     write_parser.add_argument("--config", default="config.yaml")
     write_parser.add_argument("--ranked", default="out/ranked.json")
     write_parser.add_argument("--out", default="out/written.json")
+    write_parser.add_argument("--skills", default="skills.yaml")
+    write_parser.add_argument("--history", default="history.json")
     write_parser.add_argument("--notify", action="store_true", help="envia o resumo pelos canais de delivery.channels")
     write_parser.set_defaults(run=write)
 
