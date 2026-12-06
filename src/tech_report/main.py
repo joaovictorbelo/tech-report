@@ -3,10 +3,11 @@
 Comandos:
   collect           coleta os feeds de sources.yaml e grava os candidatos em JSON
   rank              escolhe com um LLM os melhores candidatos de cada eixo
-  write             escreve cada item em PT-BR e envia no Telegram
+  write             escreve cada item em PT-BR e envia pelos canais do config (e-mail, Telegram)
+  preview           gera out/email.html a partir de out/written.json, sem enviar nada
   check-sources     testa cada feed de sources.yaml e mostra quais respondem
   hello             envia a mensagem de teste (passo 1 do plano)
-  alert             avisa no Telegram que o workflow falhou
+  alert             avisa pelos canais do config que o workflow falhou
   discover-chat-id  descobre o chat_id e o envia ao próprio bot
 """
 
@@ -17,7 +18,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import article, collector, messages, ranker, telegram, writer
+from . import article, collector, email_template, mailer, messages, ranker, telegram, writer
 from .config import ConfigError, load_config
 from .llm import AnthropicLLM, LLMError
 from .sources import SourcesError, load_sources
@@ -49,12 +50,37 @@ def hello(args: argparse.Namespace) -> int:
     return 0
 
 
+def _channels_for_alert() -> tuple[str, ...]:
+    try:
+        return load_config("config.yaml").channels
+    except (ConfigError, OSError):  # o alerta não pode depender de um config.yaml válido
+        return ("email", "telegram")
+
+
+def _run_channels(channels: tuple[str, ...], senders: dict) -> int:
+    """Roda cada canal; um canal com falha não impede os outros. Falha só se nenhum entregou."""
+    delivered = 0
+    for channel in channels:
+        try:
+            senders[channel]()
+            delivered += 1
+        except (telegram.TelegramError, mailer.MailError, OSError, SystemExit) as error:
+            print(f"AVISO canal {channel} falhou: {error}")
+    return delivered
+
+
 def alert(args: argparse.Namespace) -> int:
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
-    _send(f"Tech Report: a rotina de hoje falhou.\n{server}/{repo}/actions/runs/{run_id}")
-    return 0
+    text = f"Tech Report: a rotina de hoje falhou.\n{server}/{repo}/actions/runs/{run_id}"
+
+    def by_email() -> None:
+        settings = mailer.settings_from_env()
+        mailer.send(mailer.build_message(settings, "Tech Report: a rotina de hoje falhou", text), settings)
+
+    delivered = _run_channels(_channels_for_alert(), {"email": by_email, "telegram": lambda: _send(text)})
+    return 0 if delivered else 1
 
 
 def discover_chat_id(args: argparse.Namespace) -> int:
@@ -128,14 +154,46 @@ def rank(args: argparse.Namespace) -> int:
     return 0
 
 
-def _notify(config, items_by_axis: dict[str, list[dict]]) -> None:
-    now = datetime.now(timezone.utc)
+def _notify_telegram(config, items_by_axis: dict[str, list[dict]], now: datetime) -> None:
     counts = {axis: len(items) for axis, items in items_by_axis.items()}
     _send_greeting(config.greeting_image, messages.greeting_caption(now, counts))
     for axis, items in items_by_axis.items():
         if items:
             for text in messages.axis_messages(axis, items, now):
                 _send(text, "HTML")
+
+
+def _notify_email(config, items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None) -> None:
+    settings = mailer.settings_from_env()
+    rendered = email_template.render(items_by_axis, now, cost_brl)
+    image = Path(__file__).resolve().parents[2] / config.greeting_image
+    message = mailer.build_message(settings, rendered.subject, rendered.text, rendered.html, (email_template.MASCOT_CID, image))
+    mailer.send(message, settings)
+    print(f"E-mail enviado: {rendered.subject}")
+
+
+def _notify(config, items_by_axis: dict[str, list[dict]], cost_brl: float | None = None) -> int:
+    """Entrega pelos canais do config. Devolve quantos canais entregaram."""
+    now = datetime.now(timezone.utc)
+    return _run_channels(
+        config.channels,
+        {
+            "email": lambda: _notify_email(config, items_by_axis, now, cost_brl),
+            "telegram": lambda: _notify_telegram(config, items_by_axis, now),
+        },
+    )
+
+
+def preview(args: argparse.Namespace) -> int:
+    written = json.loads(Path(args.written).read_text(encoding="utf-8"))
+    rendered = email_template.render(written["items"], datetime.now(timezone.utc), written.get("cost", {}).get("total_brl"))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    html = rendered.html.replace("cid:" + email_template.MASCOT_CID, args.image)
+    out.write_text(html, encoding="utf-8")
+    out.with_suffix(".txt").write_text(rendered.text, encoding="utf-8")
+    print(f"{rendered.subject}\nSaída: {out} e {out.with_suffix('.txt')}")
+    return 0
 
 
 def write(args: argparse.Namespace) -> int:
@@ -178,8 +236,9 @@ def write(args: argparse.Namespace) -> int:
     )
     for warning in warnings + result.warnings:
         print(f"AVISO {warning}")
-    if args.notify:
-        _notify(config, result.items)
+    if args.notify and not _notify(config, result.items, out["cost"]["total_brl"]):
+        print("Erro: nenhum canal entregou o resumo")
+        return 1
     return 0
 
 
@@ -232,8 +291,14 @@ def build_parser() -> argparse.ArgumentParser:
     write_parser.add_argument("--config", default="config.yaml")
     write_parser.add_argument("--ranked", default="out/ranked.json")
     write_parser.add_argument("--out", default="out/written.json")
-    write_parser.add_argument("--notify", action="store_true", help="envia o resumo no Telegram")
+    write_parser.add_argument("--notify", action="store_true", help="envia o resumo pelos canais de delivery.channels")
     write_parser.set_defaults(run=write)
+
+    preview_parser = commands.add_parser("preview")
+    preview_parser.add_argument("--written", default="out/written.json")
+    preview_parser.add_argument("--out", default="out/email.html")
+    preview_parser.add_argument("--image", default="../docs/assets/mascot-pfp.png", help="caminho da imagem na prévia")
+    preview_parser.set_defaults(run=preview)
 
     check_parser = commands.add_parser("check-sources")
     check_parser.add_argument("--sources", default="sources.yaml")
@@ -252,6 +317,6 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as error:
         print(f"Erro em config.yaml: {error}")
         return 2
-    except (telegram.TelegramError, LLMError) as error:
+    except (telegram.TelegramError, mailer.MailError, LLMError) as error:
         print(f"Erro: {error}")
         return 1

@@ -15,6 +15,10 @@ collect:
   window_hours: 48 # candidatos publicados nas últimas N horas
   per_source: 5 # máximo de candidatos por fonte antes do ranking
 
+# Canais de entrega: email, telegram ou os dois. Telegram pausado (bots congelados em 06/12/2026).
+delivery:
+  channels: [email]
+
 telegram:
   greeting_image: docs/assets/mascot-pfp.png # enviada antes de cada leva diária
 

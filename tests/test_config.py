@@ -37,6 +37,11 @@ class LoadConfigTest(unittest.TestCase):
         writing = load(VALID + "writing: {words_per_item: 100, content_chars: 3000}\n")
         self.assertEqual((writing.words_per_item, writing.content_chars), (100, 3000))
         self.assertEqual((load(VALID).words_per_item, load(VALID).content_chars), (150, 5000))
+        self.assertEqual(load(VALID).channels, ("telegram",))
+        self.assertEqual(load(VALID + "delivery: {channels: [email, telegram, email]}\n").channels, ("email", "telegram"))
+        for bad in ("[]", "[sms]", "email"):
+            with self.assertRaises(ConfigError):
+                load(VALID + f"delivery: {{channels: {bad}}}\n")
 
     def test_rejects_min_greater_than_max(self):
         with self.assertRaisesRegex(ConfigError, "min_items"):

@@ -25,6 +25,7 @@ class Config:
     greeting_image: str = "docs/assets/mascot-pfp.png"
     words_per_item: int = 150
     content_chars: int = 5000
+    channels: tuple[str, ...] = ("telegram",)
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -37,6 +38,15 @@ def _text(value: object, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ConfigError(f"{name} precisa ser um texto não vazio")
     return value.strip()
+
+
+CHANNELS = ("email", "telegram")
+
+
+def _channels(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value or any(c not in CHANNELS for c in value):
+        raise ConfigError(f"delivery.channels precisa ser uma lista com itens de {list(CHANNELS)}")
+    return tuple(dict.fromkeys(value))
 
 
 def load_config(path: str | Path = "config.yaml") -> Config:
@@ -52,6 +62,7 @@ def load_config(path: str | Path = "config.yaml") -> Config:
     collect = data.get("collect") or {}
     telegram = data.get("telegram") or {}
     writing = data.get("writing") or {}
+    delivery = data.get("delivery") or {}
     prices = costs.get("prices_per_million_tokens") or {}
     for model, price in prices.items():
         if not isinstance(price, dict) or not all(
@@ -75,6 +86,7 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         greeting_image=_text(telegram.get("greeting_image", "docs/assets/mascot-pfp.png"), "telegram.greeting_image"),
         words_per_item=_positive_int(writing.get("words_per_item", 150), "writing.words_per_item"),
         content_chars=_positive_int(writing.get("content_chars", 5000), "writing.content_chars"),
+        channels=_channels(delivery.get("channels", ["telegram"])),
     )
     if config.min_items > config.max_items:
         raise ConfigError("ranking.min_items não pode ser maior que ranking.max_items")

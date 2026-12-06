@@ -20,17 +20,23 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 
 ## Estado
 
-**Pausado (06/12/2026):** o Telegram congelou dois bots seguidos após os primeiros envios (foto +
-mensagens com links, via Actions). `@SpamBot` confirmou que a conta do usuário está livre. O cron do
-`daily.yml` está comentado; o disparo manual continua. Próximo passo: o usuário contata o suporte do
-Telegram; só depois decidir entre novo bot, e-mail ou só Pages. Não criar novos bots sem combinar.
+**Canais (06/12/2026):** o Telegram congelou dois bots seguidos após os primeiros envios (foto +
+mensagens com links, via Actions); `@SpamBot` confirmou que a conta do usuário está livre. Por isso a
+entrega é por e-mail (`delivery.channels: [email]` no `config.yaml`) e o cron está ativo. O código do
+Telegram continua pronto: para enviar pelos dois, use `channels: [email, telegram]` quando houver bot
+funcionando. Um canal com falha não impede o outro. Não criar novos bots sem combinar.
+
+E-mail: SMTP com a biblioteca padrão (`mailer.py`), template em `email_template.py` (HTML com estilos
+inline, mascote inline por CID, texto simples junto). Secrets: `SMTP_HOST`, `SMTP_USER`,
+`SMTP_PASSWORD`, `EMAIL_TO` (aceita vários, separados por vírgula); opcionais `SMTP_PORT` (padrão 465,
+SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 
 | Passo | Situação |
 | --- | --- |
 | 1. Esqueleto (bot, secrets, cron) | feito |
 | 2. Coletor RSS (`sources.yaml`, dedup, janela de 48h) | feito |
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
-| 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); falta teste real no Actions e avaliar qualidade e tamanho |
+| 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); falta testar o envio por e-mail e avaliar qualidade e tamanho |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
@@ -53,10 +59,11 @@ PYTHONPATH=src python -m unittest discover -s tests
 PYTHONPATH=src python -m tech_report collect          # grava out/candidates.json
 PYTHONPATH=src python -m tech_report rank             # lê out/candidates.json, grava out/ranked.json
 PYTHONPATH=src python -m tech_report write [--notify] # lê out/ranked.json, grava out/written.json
+PYTHONPATH=src python -m tech_report preview          # out/written.json -> out/email.html (sem enviar)
 PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
 ```
 
-Secrets do repositório: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. `ANTHROPIC_API_KEY`.
+Secrets do repositório: `ANTHROPIC_API_KEY`; e-mail (acima); Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 Localmente, use um `.env` (já no `.gitignore`).
 
 ## Convenções

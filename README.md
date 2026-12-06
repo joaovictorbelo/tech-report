@@ -5,19 +5,23 @@ Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (
 Estado atual: **passo 4 do plano** (escrita). O cron diário coleta os feeds de `sources.yaml`
 (janela de 48h, sem duplicatas, no máximo 5 itens por fonte), um LLM escolhe os melhores itens de
 cada eixo, outro lê o texto dos artigos e escreve "o que aconteceu" e "por que importa" em PT-BR,
-e o resultado vai para o Telegram. Os próximos passos (habilidade do dia, Pages) vêm depois.
+e o resultado vai por e-mail (e, quando houver bot, pelo Telegram). Os próximos passos (habilidade do dia, Pages) vêm depois.
 
 Modelos, perfil do leitor e limites ficam em `config.yaml`.
 
 ## Configuração
 
-1. Crie o bot com o `@BotFather` (`/newbot`) e guarde o token.
-2. Em *Settings → Secrets and variables → Actions*, crie o secret `TELEGRAM_BOT_TOKEN`
-   (e, para o ranking, `ANTHROPIC_API_KEY`).
-3. Mande qualquer mensagem ao bot no Telegram.
-4. Em *Actions → discover-chat-id → Run workflow*. O bot responde com o seu `chat_id`.
-5. Crie o secret `TELEGRAM_CHAT_ID` com esse valor.
-6. Em *Actions → daily → Run workflow* para testar. A mensagem de teste deve chegar no Telegram.
+Canais de entrega em `config.yaml` (`delivery.channels`): `email`, `telegram` ou os dois.
+Em *Settings → Secrets and variables → Actions*, crie os secrets:
+
+- Sempre: `ANTHROPIC_API_KEY`.
+- E-mail: `SMTP_HOST` (ex.: `smtp.gmail.com`), `SMTP_USER`, `SMTP_PASSWORD` (no Gmail, uma senha de
+  app, não a senha da conta), `EMAIL_TO` (um ou mais endereços separados por vírgula). Opcionais:
+  `SMTP_PORT` (padrão 465, SSL; outras portas usam STARTTLS) e `EMAIL_FROM`.
+- Telegram: `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`. Crie o bot no `@BotFather` (`/newbot`), mande uma
+  mensagem a ele e rode *Actions → discover-chat-id* para receber o `chat_id` no próprio bot.
+
+Depois, *Actions → daily → Run workflow* para testar.
 
 O repositório é público: nunca coloque tokens ou chaves em arquivos, só em secrets.
 
