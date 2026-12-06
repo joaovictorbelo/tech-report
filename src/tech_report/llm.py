@@ -48,7 +48,8 @@ class AnthropicLLM:
                 tool_choice={"type": "tool", "name": tool_name},
             )
         except self._anthropic.APIStatusError as error:
-            raise LLMError(f"API da Anthropic falhou: HTTP {error.status_code}") from None
+            detail = " ".join(str(getattr(error, "message", "") or "").split())[:300]
+            raise LLMError(f"API da Anthropic falhou: HTTP {error.status_code} {detail}".rstrip()) from None
         except self._anthropic.APIConnectionError:
             raise LLMError("API da Anthropic falhou: sem conexão") from None
         block = next((b for b in response.content if b.type == "tool_use"), None)
