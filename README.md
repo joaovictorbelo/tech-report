@@ -2,14 +2,17 @@
 
 Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (Brasília).
 
-Estado atual: **passo 2 do plano** (coletor RSS). O cron diário coleta os feeds de `sources.yaml`
-(janela de 24h, sem duplicatas, no máximo 5 itens por fonte) e manda no Telegram a contagem de
-candidatos por eixo. Os próximos passos (ranking, escrita, habilidade do dia) vêm depois.
+Estado atual: **passo 3 do plano** (ranking). O cron diário coleta os feeds de `sources.yaml`
+(janela de 24h, sem duplicatas, no máximo 5 itens por fonte), um LLM escolhe os melhores itens de
+cada eixo e o resultado vai para o Telegram. Os próximos passos (escrita, habilidade do dia) vêm depois.
+
+Modelos, perfil do leitor e limites ficam em `config.yaml`.
 
 ## Configuração
 
 1. Crie o bot com o `@BotFather` (`/newbot`) e guarde o token.
-2. Em *Settings → Secrets and variables → Actions*, crie o secret `TELEGRAM_BOT_TOKEN`.
+2. Em *Settings → Secrets and variables → Actions*, crie o secret `TELEGRAM_BOT_TOKEN`
+   (e, para o ranking, `ANTHROPIC_API_KEY`).
 3. Mande qualquer mensagem ao bot no Telegram.
 4. Em *Actions → discover-chat-id → Run workflow*. O bot responde com o seu `chat_id`.
 5. Crie o secret `TELEGRAM_CHAT_ID` com esse valor.

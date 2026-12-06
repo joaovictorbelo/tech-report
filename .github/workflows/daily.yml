@@ -20,6 +20,7 @@ jobs:
       PYTHONPATH: src
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,8 +28,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Coletar candidatos e resumir no Telegram
-        run: python -m tech_report collect --notify
+      - name: Coletar candidatos
+        run: python -m tech_report collect
+      - name: Escolher os melhores itens e enviar no Telegram
+        run: python -m tech_report rank --notify
       - name: Avisar falha no Telegram
         if: failure()
         run: python -m tech_report alert

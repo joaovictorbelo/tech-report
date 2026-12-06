@@ -1,0 +1,25 @@
+# Configuração do tech-report. Trocar de modelo é mudar uma linha aqui, sem mexer no código.
+
+# Perfil do leitor, usado pelo ranking para decidir o que importa.
+# O repositório é público: mantenha este texto genérico, sem dados pessoais.
+profile: >
+  Desenvolvedor de software em evolução na carreira, com foco em IA aplicada (LLMs e agentes),
+  dados e ML, e desenvolvimento web. Quer aprender o que tem aplicação prática e acompanhar
+  o mercado de tecnologia.
+
+models:
+  ranking: claude-haiku-5-5
+  writing: claude-sonnet-5-5 # usado a partir do passo 4
+
+ranking:
+  min_items: 5 # por eixo; o modelo devolve menos se faltar conteúdo que valha a pena
+  max_items: 8
+  max_per_source: 2
+
+costs:
+  usd_brl: 6.0
+  # USD por milhão de tokens. Valores de referência de fontes secundárias (dez/2026):
+  # confirmar nas páginas oficiais de preços.
+  prices_per_million_tokens:
+    claude-haiku-5-5: {input: 0.10, output: 0.50}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00}

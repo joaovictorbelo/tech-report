@@ -2,6 +2,7 @@
 
 Comandos:
   collect           coleta os feeds de sources.yaml e grava os candidatos em JSON
+  rank              escolhe com um LLM os melhores candidatos de cada eixo
   check-sources     testa cada feed de sources.yaml e mostra quais respondem
   hello             envia a mensagem de teste (passo 1 do plano)
   alert             avisa no Telegram que o workflow falhou
@@ -15,7 +16,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import collector, telegram
+from . import collector, ranker, telegram
+from .config import ConfigError, load_config
+from .llm import AnthropicLLM, LLMError
 from .sources import SourcesError, load_sources
 
 
@@ -84,6 +87,51 @@ def collect(args: argparse.Namespace) -> int:
     return 1 if sources and len(result.errors) == len(sources) else 0
 
 
+TELEGRAM_LIMIT = 4000  # margem sob o limite de 4096 caracteres
+
+
+def _format_axis_message(axis: str, items: list[dict]) -> str:
+    text = f"{ranker.AXIS_LABELS[axis]} ({len(items)})"
+    for number, item in enumerate(items, start=1):
+        entry = f"\n\n{number}. {item['title']}\n   {item['reason']}\n   {item['url']}"
+        if len(text) + len(entry) > TELEGRAM_LIMIT:
+            break
+        text += entry
+    return text
+
+
+def rank(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    candidates = json.loads(Path(args.candidates).read_text(encoding="utf-8"))["items"]
+    result = ranker.rank_all(AnthropicLLM(), config, candidates)
+    usd, brl = ranker.cost(result.usage, config.ranking_model, config)
+    out = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "model": config.ranking_model,
+        "items": result.items,
+        "cost": {
+            "input_tokens": result.usage.input_tokens,
+            "output_tokens": result.usage.output_tokens,
+            "usd": round(usd, 6),
+            "brl": round(brl, 4),
+        },
+        "warnings": result.warnings,
+    }
+    path = Path(args.out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    counts = " · ".join(f"{axis}: {len(items)}" for axis, items in result.items.items())
+    print(f"{result.total} itens escolhidos ({counts}). Custo: US$ {usd:.4f} (R$ {brl:.3f}). Saída: {path}")
+    for warning in result.warnings:
+        print(f"AVISO {warning}")
+    if args.notify:
+        _send(f"Tech Report: ranking de hoje, {result.total} itens.\nCusto estimado: R$ {brl:.3f}")
+        for axis, items in result.items.items():
+            if items:
+                _send(_format_axis_message(axis, items))
+    return 0
+
+
 def check_sources(args: argparse.Namespace) -> int:
     statuses = collector.check_sources(load_sources(args.sources, only_active=False))
     ok = [s for s in statuses if not s.error]
@@ -122,6 +170,13 @@ def build_parser() -> argparse.ArgumentParser:
     collect_parser.add_argument("--notify", action="store_true", help="resume a coleta no Telegram")
     collect_parser.set_defaults(run=collect)
 
+    rank_parser = commands.add_parser("rank")
+    rank_parser.add_argument("--config", default="config.yaml")
+    rank_parser.add_argument("--candidates", default="out/candidates.json")
+    rank_parser.add_argument("--out", default="out/ranked.json")
+    rank_parser.add_argument("--notify", action="store_true", help="envia o ranking no Telegram")
+    rank_parser.set_defaults(run=rank)
+
     check_parser = commands.add_parser("check-sources")
     check_parser.add_argument("--sources", default="sources.yaml")
     check_parser.set_defaults(run=check_sources)
@@ -136,6 +191,9 @@ def main(argv: list[str] | None = None) -> int:
     except SourcesError as error:
         print(f"Erro em sources.yaml: {error}")
         return 2
-    except telegram.TelegramError as error:
+    except ConfigError as error:
+        print(f"Erro em config.yaml: {error}")
+        return 2
+    except (telegram.TelegramError, LLMError) as error:
         print(f"Erro: {error}")
         return 1

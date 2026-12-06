@@ -24,7 +24,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | --- | --- |
 | 1. Esqueleto (bot, secrets, cron) | feito |
 | 2. Coletor RSS (`sources.yaml`, dedup, janela 24h) | feito |
-| 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | próximo |
+| 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | código pronto; falta o teste real com `ANTHROPIC_API_KEY` |
 | 4. Resumo em PT-BR com "por que importa" e link | pendente |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
@@ -40,10 +40,11 @@ Ideias anotadas para ajuste: a janela de 24h rende poucos candidatos em dias par
 pip install -r requirements.txt
 PYTHONPATH=src python -m unittest discover -s tests
 PYTHONPATH=src python -m tech_report collect          # grava out/candidates.json
+PYTHONPATH=src python -m tech_report rank             # lê out/candidates.json, grava out/ranked.json
 PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
 ```
 
-Secrets do repositório: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Em breve `ANTHROPIC_API_KEY`.
+Secrets do repositório: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. `ANTHROPIC_API_KEY`.
 Localmente, use um `.env` (já no `.gitignore`).
 
 ## Convenções
