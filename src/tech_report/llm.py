@@ -38,15 +38,20 @@ class AnthropicLLM:
         self, model: str, system: str, user: str, tool_name: str, schema: dict, max_tokens: int = 2000
     ) -> tuple[dict, Usage]:
         """Pede ao modelo que responda chamando a ferramenta `tool_name`, e devolve os argumentos."""
+        tools = [{"name": tool_name, "description": "Registra a resposta.", "input_schema": schema}]
+        request = dict(
+            model=model, max_tokens=max_tokens, system=system,
+            messages=[{"role": "user", "content": user}], tools=tools,
+        )
         try:
-            response = self._client.messages.create(
-                model=model,
-                max_tokens=max_tokens,
-                system=system,
-                messages=[{"role": "user", "content": user}],
-                tools=[{"name": tool_name, "description": "Registra a resposta.", "input_schema": schema}],
-                tool_choice={"type": "tool", "name": tool_name},
-            )
+            try:
+                response = self._client.messages.create(**request, tool_choice={"type": "tool", "name": tool_name})
+            except self._anthropic.BadRequestError as error:
+                if "tool_choice" not in str(getattr(error, "message", "")):
+                    raise
+                # Alguns modelos não aceitam tool_choice forçado: pede a ferramenta no prompt.
+                request["system"] = f"{system}\n\nResponda chamando a ferramenta {tool_name}, sem texto adicional."
+                response = self._client.messages.create(**request, tool_choice={"type": "auto"})
         except self._anthropic.APIStatusError as error:
             detail = " ".join(str(getattr(error, "message", "") or "").split())[:300]
             raise LLMError(f"API da Anthropic falhou: HTTP {error.status_code} {detail}".rstrip()) from None
