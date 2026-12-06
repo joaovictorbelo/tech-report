@@ -38,6 +38,12 @@ class LoadConfigTest(unittest.TestCase):
         self.assertEqual((writing.words_per_item, writing.content_chars), (100, 3000))
         self.assertEqual((load(VALID).words_per_item, load(VALID).content_chars), (150, 5000))
         self.assertEqual(load(VALID).channels, ("telegram",))
+        self.assertEqual(load(VALID).limits("design"), (2, 4))
+        scoped = load(VALID.replace("max_per_source: 1}", "max_per_source: 1, axis_limits: {design: {min_items: 1, max_items: 3}}}"))
+        self.assertEqual((scoped.limits("design"), scoped.limits("ia")), ((1, 3), (2, 4)))
+        for bad in ("{sonhos: {min_items: 1, max_items: 2}}", "{design: {min_items: 5, max_items: 2}}", "{design: {min_items: 1}}", "{design: 3}"):
+            with self.assertRaises(ConfigError):
+                load(VALID.replace("max_per_source: 1}", f"max_per_source: 1, axis_limits: {bad}}}"))
         self.assertEqual(load(VALID + "delivery: {channels: [email, telegram, email]}\n").channels, ("email", "telegram"))
         for bad in ("[]", "[sms]", "email"):
             with self.assertRaises(ConfigError):

@@ -9,7 +9,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 
 - Canal: Telegram. Resumo curto no chat e página completa no GitHub Pages (`docs/`).
 - Execução: GitHub Actions (cron 10:00 UTC) + API de LLM + bot. Sem servidor.
-- Leitura de 10 a 15 min, em PT-BR com links originais. Eixos: `ia`, `dados`, `dev`, `carreira`.
+- Leitura de 10 a 15 min, em PT-BR com links originais. Eixos: `ia`, `dados`, `dev`, `design`, `carreira` (design com 2 a 4 itens, em `ranking.axis_limits`).
 - Habilidade do dia: vem de `skills.yaml` + `history.json`, sem repetir. Não vem das notícias.
 - Modelos: Haiku 5.5 no teste e no ranking, Sonnet 5.5 só na escrita final. Trocáveis em `config.yaml`.
 - Teto de custo: R$ 30/mês (estimado ~R$ 20 em produção). Log de custo diário, alerta acima de R$ 1/dia.

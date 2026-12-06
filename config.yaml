@@ -4,7 +4,7 @@
 # O repositório é público: mantenha este texto genérico, sem dados pessoais.
 profile: >
   Desenvolvedor de software em evolução na carreira, com foco em IA aplicada (LLMs e agentes),
-  dados e ML, e desenvolvimento web. Quer aprender o que tem aplicação prática e acompanhar
+  dados e ML, desenvolvimento web e design de produto (UX/UI, design systems e ferramentas de design). Quer aprender o que tem aplicação prática e acompanhar
   o mercado de tecnologia.
 
 models:
@@ -29,6 +29,8 @@ writing:
 ranking:
   min_items: 5 # por eixo; o modelo devolve menos se faltar conteúdo que valha a pena
   max_items: 8
+  axis_limits: # limites próprios de um eixo, no lugar dos acima
+    design: {min_items: 2, max_items: 4}
   max_per_source: 2
 
 costs:

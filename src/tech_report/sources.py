@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-AXES = ("ia", "dados", "dev", "carreira")
+AXES = ("ia", "dados", "dev", "design", "carreira")
 
 
 class SourcesError(ValueError):

@@ -27,7 +27,7 @@ O repositório é público: nunca coloque tokens ou chaves em arquivos, só em s
 
 ## Fontes
 
-As fontes ficam em `sources.yaml`, com `name`, `url`, `axis` (`ia`, `dados`, `dev` ou `carreira`),
+As fontes ficam em `sources.yaml`, com `name`, `url`, `axis` (`ia`, `dados`, `dev`, `design` ou `carreira`),
 `weight` (1 a 5) e `active`. Para adicionar uma fonte, inclua um bloco e faça commit.
 Depois rode *Actions → check-sources → Run workflow* para ver quais feeds respondem.
 

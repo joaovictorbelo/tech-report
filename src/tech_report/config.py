@@ -1,6 +1,6 @@
 """Leitura e validação do config.yaml."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -26,6 +26,11 @@ class Config:
     words_per_item: int = 150
     content_chars: int = 5000
     channels: tuple[str, ...] = ("telegram",)
+    axis_limits: dict[str, tuple[int, int]] = field(default_factory=dict)
+
+    def limits(self, axis: str) -> tuple[int, int]:
+        """(mínimo, máximo) de itens do eixo: o limite próprio do eixo, se houver, ou o padrão."""
+        return self.axis_limits.get(axis, (self.min_items, self.max_items))
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -41,6 +46,25 @@ def _text(value: object, name: str) -> str:
 
 
 CHANNELS = ("email", "telegram")
+
+
+def _axis_limits(value: object) -> dict[str, tuple[int, int]]:
+    from .sources import AXES
+
+    if not isinstance(value, dict):
+        raise ConfigError("ranking.axis_limits precisa ser um mapa de eixo para limites")
+    limits = {}
+    for axis, limit in value.items():
+        if axis not in AXES:
+            raise ConfigError(f"ranking.axis_limits: eixo '{axis}' inválido, use um de {', '.join(AXES)}")
+        if not isinstance(limit, dict):
+            raise ConfigError(f"ranking.axis_limits.{axis} precisa ter min_items e max_items")
+        low = _positive_int(limit.get("min_items"), f"ranking.axis_limits.{axis}.min_items")
+        high = _positive_int(limit.get("max_items"), f"ranking.axis_limits.{axis}.max_items")
+        if low > high:
+            raise ConfigError(f"ranking.axis_limits.{axis}: min_items não pode ser maior que max_items")
+        limits[axis] = (low, high)
+    return limits
 
 
 def _channels(value: object) -> tuple[str, ...]:
@@ -87,6 +111,7 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         words_per_item=_positive_int(writing.get("words_per_item", 150), "writing.words_per_item"),
         content_chars=_positive_int(writing.get("content_chars", 5000), "writing.content_chars"),
         channels=_channels(delivery.get("channels", ["telegram"])),
+        axis_limits=_axis_limits(ranking.get("axis_limits") or {}),
     )
     if config.min_items > config.max_items:
         raise ConfigError("ranking.min_items não pode ser maior que ranking.max_items")

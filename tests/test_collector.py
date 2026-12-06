@@ -137,7 +137,7 @@ class CollectTest(unittest.TestCase):
     def test_to_json_shape(self):
         result = collector.collect([SRC_A], fetcher=self.fetcher, now=NOW)
         data = collector.to_json(result, NOW, 24)
-        self.assertEqual(set(data["items"]), {"ia", "dados", "dev", "carreira"})
+        self.assertEqual(set(data["items"]), {"ia", "dados", "dev", "design", "carreira"})
         self.assertEqual(data["items"]["ia"][0]["published"], "2026-12-05T12:00:00+00:00")
 
     def test_check_sources_reports_each_feed(self):

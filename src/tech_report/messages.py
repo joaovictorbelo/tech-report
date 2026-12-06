@@ -13,9 +13,10 @@ AXIS_TITLES = {
     "ia": "🤖 IA aplicada",
     "dados": "📊 Dados e ML",
     "dev": "💻 Desenvolvimento",
+    "design": "🎨 Design",
     "carreira": "🚀 Carreira e mercado",
 }
-AXIS_SHORT = {"ia": "IA", "dados": "Dados", "dev": "Dev", "carreira": "Carreira"}
+AXIS_SHORT = {"ia": "IA", "dados": "Dados", "dev": "Dev", "design": "Design", "carreira": "Carreira"}
 TELEGRAM_LIMIT = 4000  # margem sob o limite de 4096 caracteres
 
 

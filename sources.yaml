@@ -1,6 +1,6 @@
 # Fontes do tech-report. Para adicionar uma fonte, inclua um bloco e faça commit.
 #
-# axis:   ia | dados | dev | carreira
+# axis:   ia | dados | dev | design | carreira
 # weight: 1 a 5 (peso no desempate do ranking; 3 = fonte primária ou oficial)
 # active: false desativa a fonte sem apagá-la
 #
@@ -29,8 +29,14 @@ sources:
   - {name: Vercel, url: "https://vercel.com/atom", axis: dev, weight: 2}
   - {name: InfoQ, url: "https://feed.infoq.com/", axis: dev, weight: 2}
   - {name: ByteByteGo, url: "https://blog.bytebytego.com/feed", axis: dev, weight: 2}
-  - {name: Anima Blog, url: "https://www.animaapp.com/blog/feed/index.xml", axis: dev, weight: 1}
   - {name: Hacker News (150+ pontos), url: "https://hnrss.org/frontpage?points=150", axis: dev, weight: 1}
+
+  # Design
+  - {name: Smashing Magazine, url: "https://www.smashingmagazine.com/feed/", axis: design, weight: 3}
+  - {name: Nielsen Norman Group, url: "https://www.nngroup.com/feed/rss/", axis: design, weight: 3}
+  - {name: Figma Blog, url: "https://www.figma.com/blog/feed/atom.xml", axis: design, weight: 2}
+  - {name: UX Collective, url: "https://uxdesign.cc/feed", axis: design, weight: 1}
+  - {name: Anima Blog, url: "https://www.animaapp.com/blog/feed/index.xml", axis: design, weight: 1}
 
   # Carreira e mercado
   - {name: The Pragmatic Engineer, url: "https://newsletter.pragmaticengineer.com/feed", axis: carreira, weight: 3}

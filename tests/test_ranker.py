@@ -56,6 +56,19 @@ class RankAxisTest(unittest.TestCase):
         self.assertEqual([c["source"] for c in chosen], ["A", "A", "B"])
         self.assertTrue(any("limite por fonte" in w for w in warnings))
 
+    def test_axis_specific_limits_apply_to_prompt_and_result(self):
+        import dataclasses
+
+        config = dataclasses.replace(CONFIG, axis_limits={"design": (1, 2)})
+        items = [{**item, "source": f"F{i}"} for i, item in enumerate(make_items(4))]
+        llm = FakeLLM([{"id": n, "reason": "r"} for n in (1, 2, 3, 4)])
+        chosen, _, warnings = ranker.rank_axis(llm, config, "design", items)
+        self.assertEqual(len(chosen), 2)
+        self.assertIn("de 1 a 2 itens", llm.calls[0]["system"])
+        self.assertTrue(any("além do máximo" in w for w in warnings))
+        other = FakeLLM([{"id": n, "reason": "r"} for n in (1, 2, 3, 4)])
+        self.assertEqual(len(ranker.rank_axis(other, config, "dev", items)[0]), 3)
+
     def test_skips_llm_when_no_candidates(self):
         llm = FakeLLM([])
         self.assertEqual(ranker.rank_axis(llm, CONFIG, "ia", []), ([], Usage(), []))

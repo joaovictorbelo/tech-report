@@ -10,6 +10,7 @@ AXIS_LABELS = {
     "ia": "IA aplicada, LLMs e agentes",
     "dados": "Dados e ML",
     "dev": "Desenvolvimento web e software",
+    "design": "Design de produto, UX/UI e design systems",
     "carreira": "Carreira e mercado de tecnologia",
 }
 TOOL_NAME = "registrar_selecao"
@@ -35,8 +36,9 @@ SUMMARY_IN_PROMPT = 240
 
 
 def build_system(config: Config, axis: str, available: int) -> str:
-    limit = min(config.max_items, available)
-    minimum = min(config.min_items, limit)
+    low, high = config.limits(axis)
+    limit = min(high, available)
+    minimum = min(low, limit)
     return (
         "Você é o curador de um resumo diário de tecnologia.\n"
         f"Leitor: {config.profile}\n"
@@ -96,7 +98,7 @@ def rank_axis(llm: LLM, config: Config, axis: str, items: list[dict]) -> tuple[l
         if per_source.get(item["source"], 0) >= config.max_per_source:
             warnings.append(f"{axis}: limite por fonte excedido para {item['source']}")
             continue
-        if len(chosen) >= config.max_items:
+        if len(chosen) >= config.limits(axis)[1]:
             warnings.append(f"{axis}: itens além do máximo ignorados")
             break
         seen.add(number)

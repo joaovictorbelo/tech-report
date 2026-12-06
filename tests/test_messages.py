@@ -32,9 +32,9 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(rel(None, NOW), "")
 
     def test_greeting_with_and_without_items(self):
-        caption = messages.greeting_caption(NOW, {"ia": 2, "dados": 0, "dev": 3, "carreira": 1})
+        caption = messages.greeting_caption(NOW, {"ia": 2, "dados": 0, "dev": 3, "design": 2, "carreira": 1})
         self.assertIn("Bom dia!", caption)
-        self.assertIn("6 itens para hoje: IA 2 · Dev 3 · Carreira 1", caption)
+        self.assertIn("8 itens para hoje: IA 2 · Dev 3 · Design 2 · Carreira 1", caption)
         self.assertNotIn("Dados", caption)
         self.assertIn("1 item para hoje", messages.greeting_caption(NOW, {"ia": 1}))
         self.assertIn("não achei novidades", messages.greeting_caption(NOW, {"ia": 0}))
