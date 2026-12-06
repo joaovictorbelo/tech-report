@@ -18,6 +18,10 @@ collect:
 telegram:
   greeting_image: docs/assets/mascot-pfp.png # enviada antes de cada leva diária
 
+writing:
+  words_per_item: 150 # meta por item; 14 itens x 150 palavras são ~10 min de leitura
+  content_chars: 5000 # texto do artigo enviado ao modelo, por item
+
 ranking:
   min_items: 5 # por eixo; o modelo devolve menos se faltar conteúdo que valha a pena
   max_items: 8

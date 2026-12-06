@@ -2,9 +2,10 @@
 
 Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (Brasília).
 
-Estado atual: **passo 3 do plano** (ranking). O cron diário coleta os feeds de `sources.yaml`
+Estado atual: **passo 4 do plano** (escrita). O cron diário coleta os feeds de `sources.yaml`
 (janela de 48h, sem duplicatas, no máximo 5 itens por fonte), um LLM escolhe os melhores itens de
-cada eixo e o resultado vai para o Telegram. Os próximos passos (escrita, habilidade do dia) vêm depois.
+cada eixo, outro lê o texto dos artigos e escreve "o que aconteceu" e "por que importa" em PT-BR,
+e o resultado vai para o Telegram. Os próximos passos (habilidade do dia, Pages) vêm depois.
 
 Modelos, perfil do leitor e limites ficam em `config.yaml`.
 

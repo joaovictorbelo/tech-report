@@ -25,7 +25,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | 1. Esqueleto (bot, secrets, cron) | feito |
 | 2. Coletor RSS (`sources.yaml`, dedup, janela de 48h) | feito |
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
-| 4. Resumo em PT-BR com "por que importa" e link | pendente |
+| 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); falta teste real no Actions e avaliar qualidade e tamanho |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
@@ -36,7 +36,9 @@ candidatos num domingo. Com 48h o mesmo item pode reaparecer em dois dias seguid
 criar o histórico para filtrar repetidos.
 
 Mensagens do Telegram: imagem do bot com legenda de bom dia (`telegram.greeting_image`),
-depois uma mensagem HTML por eixo, em `src/tech_report/messages.py`.
+depois uma ou mais mensagens HTML por eixo (quebra entre itens acima de 4000 caracteres), em
+`src/tech_report/messages.py`. Textos escritos em `writer.py`; texto dos artigos em `article.py`;
+metas em `writing:` do `config.yaml`. O passo 6 deve mover o texto completo para o Pages.
 
 ## Comandos
 
@@ -45,6 +47,7 @@ pip install -r requirements.txt
 PYTHONPATH=src python -m unittest discover -s tests
 PYTHONPATH=src python -m tech_report collect          # grava out/candidates.json
 PYTHONPATH=src python -m tech_report rank             # lê out/candidates.json, grava out/ranked.json
+PYTHONPATH=src python -m tech_report write [--notify] # lê out/ranked.json, grava out/written.json
 PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
 ```
 

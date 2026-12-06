@@ -3,6 +3,7 @@
 Comandos:
   collect           coleta os feeds de sources.yaml e grava os candidatos em JSON
   rank              escolhe com um LLM os melhores candidatos de cada eixo
+  write             escreve cada item em PT-BR e envia no Telegram
   check-sources     testa cada feed de sources.yaml e mostra quais respondem
   hello             envia a mensagem de teste (passo 1 do plano)
   alert             avisa no Telegram que o workflow falhou
@@ -16,7 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import collector, messages, ranker, telegram
+from . import article, collector, messages, ranker, telegram, writer
 from .config import ConfigError, load_config
 from .llm import AnthropicLLM, LLMError
 from .sources import SourcesError, load_sources
@@ -124,13 +125,61 @@ def rank(args: argparse.Namespace) -> int:
     print(f"{result.total} itens escolhidos ({counts}). Custo: US$ {usd:.4f} (R$ {brl:.3f}). Saída: {path}")
     for warning in result.warnings:
         print(f"AVISO {warning}")
+    return 0
+
+
+def _notify(config, items_by_axis: dict[str, list[dict]]) -> None:
+    now = datetime.now(timezone.utc)
+    counts = {axis: len(items) for axis, items in items_by_axis.items()}
+    _send_greeting(config.greeting_image, messages.greeting_caption(now, counts))
+    for axis, items in items_by_axis.items():
+        if items:
+            for text in messages.axis_messages(axis, items, now):
+                _send(text, "HTML")
+
+
+def write(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    ranked = json.loads(Path(args.ranked).read_text(encoding="utf-8"))
+    flat = [(axis, item) for axis, items in ranked["items"].items() for item in items]
+    contents = article.fetch_articles([item["url"] for _, item in flat], max_chars=config.content_chars)
+    kept = {axis: [] for axis in ranked["items"]}
+    warnings = []
+    for (axis, item), content in zip(flat, contents):
+        if content is None:
+            warnings.append(f"{axis}: link removido, não existe mais: {item['source']}")
+            continue
+        kept[axis].append({**item, "content": content})
+    result = writer.write_all(AnthropicLLM(), config, kept)
+    usd, brl = ranker.cost(result.usage, config.writing_model, config)
+    ranking_cost = ranked.get("cost", {})
+    out = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "model": config.writing_model,
+        "items": result.items,
+        "cost": {
+            "input_tokens": result.usage.input_tokens,
+            "output_tokens": result.usage.output_tokens,
+            "usd": round(usd, 6),
+            "brl": round(brl, 4),
+            "ranking_brl": ranking_cost.get("brl", 0),
+            "total_brl": round(brl + ranking_cost.get("brl", 0), 4),
+        },
+        "warnings": ranked.get("warnings", []) + warnings + result.warnings,
+    }
+    path = Path(args.out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    with_text = sum(1 for items in result.items.values() for item in items if item.get("what"))
+    print(
+        f"{result.total} itens escritos ({with_text} com texto do modelo). "
+        f"Custo: escrita R$ {brl:.3f} + ranking R$ {ranking_cost.get('brl', 0):.3f} = R$ {out['cost']['total_brl']:.3f}. "
+        f"Saída: {path}"
+    )
+    for warning in warnings + result.warnings:
+        print(f"AVISO {warning}")
     if args.notify:
-        now = datetime.now(timezone.utc)
-        counts = {axis: len(items) for axis, items in result.items.items()}
-        _send_greeting(config.greeting_image, messages.greeting_caption(now, counts))
-        for axis, items in result.items.items():
-            if items:
-                _send(messages.axis_message(axis, items, now), "HTML")
+        _notify(config, result.items)
     return 0
 
 
@@ -177,8 +226,14 @@ def build_parser() -> argparse.ArgumentParser:
     rank_parser.add_argument("--config", default="config.yaml")
     rank_parser.add_argument("--candidates", default="out/candidates.json")
     rank_parser.add_argument("--out", default="out/ranked.json")
-    rank_parser.add_argument("--notify", action="store_true", help="envia o ranking no Telegram")
     rank_parser.set_defaults(run=rank)
+
+    write_parser = commands.add_parser("write")
+    write_parser.add_argument("--config", default="config.yaml")
+    write_parser.add_argument("--ranked", default="out/ranked.json")
+    write_parser.add_argument("--out", default="out/written.json")
+    write_parser.add_argument("--notify", action="store_true", help="envia o resumo no Telegram")
+    write_parser.set_defaults(run=write)
 
     check_parser = commands.add_parser("check-sources")
     check_parser.add_argument("--sources", default="sources.yaml")

@@ -23,6 +23,8 @@ class Config:
     window_hours: int = 48
     per_source: int = 5
     greeting_image: str = "docs/assets/mascot-pfp.png"
+    words_per_item: int = 150
+    content_chars: int = 5000
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -49,6 +51,7 @@ def load_config(path: str | Path = "config.yaml") -> Config:
     costs = data.get("costs") or {}
     collect = data.get("collect") or {}
     telegram = data.get("telegram") or {}
+    writing = data.get("writing") or {}
     prices = costs.get("prices_per_million_tokens") or {}
     for model, price in prices.items():
         if not isinstance(price, dict) or not all(
@@ -70,6 +73,8 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         window_hours=_positive_int(collect.get("window_hours", 48), "collect.window_hours"),
         per_source=_positive_int(collect.get("per_source", 5), "collect.per_source"),
         greeting_image=_text(telegram.get("greeting_image", "docs/assets/mascot-pfp.png"), "telegram.greeting_image"),
+        words_per_item=_positive_int(writing.get("words_per_item", 150), "writing.words_per_item"),
+        content_chars=_positive_int(writing.get("content_chars", 5000), "writing.content_chars"),
     )
     if config.min_items > config.max_items:
         raise ConfigError("ranking.min_items não pode ser maior que ranking.max_items")

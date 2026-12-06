@@ -52,14 +52,26 @@ def format_item(number: int, item: dict, now: datetime) -> str:
     meta = " · ".join(
         part for part in (html.escape(item["source"]), relative_time(item.get("published"), now)) if part
     )
-    return f'<b>{number}. <a href="{url}">{title}</a></b>\n<i>{meta}</i>\n💡 {html.escape(item["reason"])}'
+    head = f'<b>{number}. <a href="{url}">{title}</a></b>\n<i>{meta}</i>'
+    if item.get("what"):
+        body = html.escape(item["what"])
+        if item.get("why"):
+            body += f"\n\n💡 {html.escape(item['why'])}"
+    else:  # sem texto escrito: cai para o motivo do ranking
+        body = f"💡 {html.escape(item['reason'])}"
+    return f"{head}\n{body}"
 
 
-def axis_message(axis: str, items: list[dict], now: datetime) -> str:
-    text = f"<b>{AXIS_TITLES[axis]}</b>"
+def axis_messages(axis: str, items: list[dict], now: datetime) -> list[str]:
+    """Monta as mensagens de um eixo, quebrando entre itens para caber no limite do Telegram."""
+    title = AXIS_TITLES[axis]
+    chunks, text, has_item = [], f"<b>{title}</b>", False
     for number, item in enumerate(items, start=1):
         entry = "\n\n" + format_item(number, item, now)
-        if len(text) + len(entry) > TELEGRAM_LIMIT:
-            break
+        if has_item and len(text) + len(entry) > TELEGRAM_LIMIT:
+            chunks.append(text)
+            text, has_item = f"<b>{title} (continuação)</b>", False
         text += entry
-    return text
+        has_item = True
+    chunks.append(text)
+    return chunks

@@ -30,8 +30,10 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Coletar candidatos
         run: python -m tech_report collect
-      - name: Escolher os melhores itens e enviar no Telegram
-        run: python -m tech_report rank --notify
+      - name: Escolher os melhores itens
+        run: python -m tech_report rank
+      - name: Escrever os itens e enviar no Telegram
+        run: python -m tech_report write --notify
       - name: Avisar falha no Telegram
         if: failure()
         run: python -m tech_report alert

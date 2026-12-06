@@ -34,6 +34,9 @@ class LoadConfigTest(unittest.TestCase):
         self.assertEqual((default.window_hours, default.per_source), (48, 5))
         custom = load(VALID + "collect: {window_hours: 72, per_source: 3}\ntelegram: {greeting_image: a/b.png}\n")
         self.assertEqual((custom.window_hours, custom.per_source, custom.greeting_image), (72, 3, "a/b.png"))
+        writing = load(VALID + "writing: {words_per_item: 100, content_chars: 3000}\n")
+        self.assertEqual((writing.words_per_item, writing.content_chars), (100, 3000))
+        self.assertEqual((load(VALID).words_per_item, load(VALID).content_chars), (150, 5000))
 
     def test_rejects_min_greater_than_max(self):
         with self.assertRaisesRegex(ConfigError, "min_items"):
