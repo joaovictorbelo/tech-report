@@ -13,11 +13,11 @@ sources:
   - {name: Google AI Blog, url: "https://blog.google/technology/ai/rss/", axis: ia, weight: 3}
   - {name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml", axis: ia, weight: 3}
   - {name: Simon Willison, url: "https://simonwillison.net/atom/everything/", axis: ia, weight: 2}
-  - {name: Import AI, url: "https://importai.substack.com/feed", axis: ia, weight: 2}
+  - {name: Import AI (Jack Clark), url: "https://jack-clark.net/feed/", axis: ia, weight: 2}
 
   # Dados e ML
   - {name: Data Engineering Weekly, url: "https://www.dataengineeringweekly.com/feed", axis: dados, weight: 2}
-  - {name: Seattle Data Guy, url: "https://seattledataguy.substack.com/feed", axis: dados, weight: 2}
+  - {name: Seattle Data Guy, url: "https://www.theseattledataguy.com/feed/", axis: dados, weight: 2}
   - {name: Databricks Blog, url: "https://www.databricks.com/feed", axis: dados, weight: 2}
   - {name: KDnuggets, url: "https://www.kdnuggets.com/feed", axis: dados, weight: 1}
   - {name: Towards Data Science, url: "https://towardsdatascience.com/feed", axis: dados, weight: 1}
