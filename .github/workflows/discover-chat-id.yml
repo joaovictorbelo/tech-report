@@ -1,0 +1,23 @@
+name: discover-chat-id
+
+# Uso único: descobre o chat_id e o envia ao próprio bot no Telegram.
+# O valor não aparece nos logs, porque o repositório é público.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m tech_report discover-chat-id

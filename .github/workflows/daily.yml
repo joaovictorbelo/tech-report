@@ -1,0 +1,32 @@
+name: daily
+
+on:
+  schedule:
+    - cron: "0 10 * * *" # 10:00 UTC = 7h em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Enviar mensagem de teste
+        run: python -m tech_report hello
+      - name: Avisar falha no Telegram
+        if: failure()
+        run: python -m tech_report alert
