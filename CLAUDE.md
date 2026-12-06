@@ -36,7 +36,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 1. Esqueleto (bot, secrets, cron) | feito |
 | 2. Coletor RSS (`sources.yaml`, dedup, janela de 48h) | feito |
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
-| 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); falta testar o envio por e-mail e avaliar qualidade e tamanho |
+| 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); envio por e-mail testado no Actions, com mascote inline funcionando; falta o usuário avaliar qualidade e tamanho dos textos |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
@@ -50,6 +50,8 @@ Mensagens do Telegram: imagem do bot com legenda de bom dia (`telegram.greeting_
 depois uma ou mais mensagens HTML por eixo (quebra entre itens acima de 4000 caracteres), em
 `src/tech_report/messages.py`. Textos escritos em `writer.py`; texto dos artigos em `article.py`;
 metas em `writing:` do `config.yaml`. O passo 6 deve mover o texto completo para o Pages.
+
+Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
 
 ## Comandos
 
