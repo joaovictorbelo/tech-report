@@ -24,7 +24,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | --- | --- |
 | 1. Esqueleto (bot, secrets, cron) | feito |
 | 2. Coletor RSS (`sources.yaml`, dedup, janela 24h) | feito |
-| 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | código pronto; falta o teste real com `ANTHROPIC_API_KEY` |
+| 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
 | 4. Resumo em PT-BR com "por que importa" e link | pendente |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
 | 6. GitHub Pages + resumo curto no Telegram | pendente |
@@ -32,7 +32,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 | 8. Duas semanas de uso real e ajuste | pendente |
 
 Ideias anotadas para ajuste: a janela de 24h rende poucos candidatos em dias parados
-(~16 num domingo). Considerar 48h com dedup contra o histórico quando ele existir.
+(~16 num domingo, o que deixou o ranking com 8 itens no total, abaixo de 5 por eixo). Considerar 48h com dedup contra o histórico quando ele existir.
 
 ## Comandos
 
