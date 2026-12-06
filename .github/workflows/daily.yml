@@ -1,8 +1,9 @@
 name: daily
 
 on:
-  schedule:
-    - cron: "0 10 * * *" # 10:00 UTC = 7h em Brasília
+  # PAUSADO: dois bots do Telegram foram congelados em 06/12/2026. Reativar quando houver canal.
+  # schedule:
+  #   - cron: "0 10 * * *" # 10:00 UTC = 7h em Brasília
   workflow_dispatch:
 
 permissions:

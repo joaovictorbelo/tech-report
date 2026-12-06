@@ -20,6 +20,11 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 
 ## Estado
 
+**Pausado (06/12/2026):** o Telegram congelou dois bots seguidos após os primeiros envios (foto +
+mensagens com links, via Actions). `@SpamBot` confirmou que a conta do usuário está livre. O cron do
+`daily.yml` está comentado; o disparo manual continua. Próximo passo: o usuário contata o suporte do
+Telegram; só depois decidir entre novo bot, e-mail ou só Pages. Não criar novos bots sem combinar.
+
 | Passo | Situação |
 | --- | --- |
 | 1. Esqueleto (bot, secrets, cron) | feito |
