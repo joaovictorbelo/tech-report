@@ -68,13 +68,16 @@ class SendTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             image = Path(folder) / "m.png"
             image.write_bytes(b"\x89PNG fake")
-            message = mailer.build_message(self.settings, "Assunto", "texto", "<p>html</p>", ("mascot", image))
+            message = mailer.build_message(self.settings, "Assunto", "texto", "<p>html</p>", ("mascot@tech-report", image))
         kinds = [part.get_content_type() for part in message.walk()]
         self.assertIn("text/plain", kinds)
         self.assertIn("text/html", kinds)
         self.assertIn("image/png", kinds)
         self.assertEqual(message["To"], "a@x.com, b@x.com")
-        self.assertIn("<mascot>", [part["Content-ID"] for part in message.walk()])
+        self.assertIn("<mascot@tech-report>", [part["Content-ID"] for part in message.walk()])
+        image_part = next(part for part in message.walk() if part.get_content_type() == "image/png")
+        self.assertEqual(image_part.get_content_disposition(), "inline")
+        self.assertEqual(image_part.get_filename(), "m.png")
 
     def test_missing_image_is_ignored(self):
         message = mailer.build_message(self.settings, "A", "t", "<p>h</p>", ("mascot", Path("/nao/existe.png")))

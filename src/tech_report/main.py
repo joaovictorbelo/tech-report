@@ -4,6 +4,7 @@ Comandos:
   collect           coleta os feeds de sources.yaml e grava os candidatos em JSON
   rank              escolhe com um LLM os melhores candidatos de cada eixo
   write             escreve cada item em PT-BR e envia pelos canais do config (e-mail, Telegram)
+  test-email        envia um e-mail de exemplo (sem LLM, sem custo) para testar SMTP e layout
   preview           gera out/email.html a partir de out/written.json, sem enviar nada
   check-sources     testa cada feed de sources.yaml e mostra quais respondem
   hello             envia a mensagem de teste (passo 1 do plano)
@@ -184,6 +185,37 @@ def _notify(config, items_by_axis: dict[str, list[dict]], cost_brl: float | None
     )
 
 
+SAMPLE_ITEMS = {
+    "ia": [
+        {
+            "title": "Exemplo: novo modelo reduz custo de inferência", "url": "https://example.com/a", "source": "Fonte de exemplo",
+            "published": None, "what": "Texto de exemplo do que aconteceu, em duas ou três frases.", "why": "Texto de exemplo de por que importa.",
+        }
+    ]
+}
+IMAGE_URL = "https://raw.githubusercontent.com/{repo}/main/{image}"
+
+
+def test_email(args: argparse.Namespace) -> int:
+    """Envia um e-mail de exemplo com a imagem de duas formas (anexo inline e URL) para diagnóstico."""
+    config = load_config(args.config)
+    settings = mailer.settings_from_env()
+    rendered = email_template.render(SAMPLE_ITEMS, datetime.now(timezone.utc))
+    url = IMAGE_URL.format(repo=os.environ.get("GITHUB_REPOSITORY", "joaovictorbelo/tech-report"), image=config.greeting_image)
+    extra = (
+        '<p style="font-family:sans-serif;font-size:13px;">Teste de imagem. Acima, no cabeçalho: anexo inline (cid). '
+        f'Abaixo: a mesma imagem por URL.</p><p><img src="{url}" width="56" height="56" alt="imagem por URL"></p>'
+    )
+    html = rendered.html.replace("</body>", extra + "</body>")
+    image = Path(__file__).resolve().parents[2] / config.greeting_image
+    message = mailer.build_message(
+        settings, "Tech Report · e-mail de teste", rendered.text, html, (email_template.MASCOT_CID, image)
+    )
+    mailer.send(message, settings)
+    print("E-mail de teste enviado.")
+    return 0
+
+
 def preview(args: argparse.Namespace) -> int:
     written = json.loads(Path(args.written).read_text(encoding="utf-8"))
     rendered = email_template.render(written["items"], datetime.now(timezone.utc), written.get("cost", {}).get("total_brl"))
@@ -293,6 +325,10 @@ def build_parser() -> argparse.ArgumentParser:
     write_parser.add_argument("--out", default="out/written.json")
     write_parser.add_argument("--notify", action="store_true", help="envia o resumo pelos canais de delivery.channels")
     write_parser.set_defaults(run=write)
+
+    test_parser = commands.add_parser("test-email")
+    test_parser.add_argument("--config", default="config.yaml")
+    test_parser.set_defaults(run=test_email)
 
     preview_parser = commands.add_parser("preview")
     preview_parser.add_argument("--written", default="out/written.json")

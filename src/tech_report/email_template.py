@@ -9,7 +9,7 @@ from .messages import AXIS_SHORT, AXIS_TITLES, format_date, relative_time
 NAVY, AMBER, OFFWHITE = "#1B2A41", "#FFB703", "#F5F5F0"
 INK, MUTED = "#1F2937", "#6B7280"
 FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-MASCOT_CID = "mascot"
+MASCOT_CID = "mascot@tech-report"
 
 
 @dataclass(frozen=True)

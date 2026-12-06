@@ -60,7 +60,9 @@ def build_message(
             cid, path = inline_image
             mime = mimetypes.guess_type(path.name)[0] or "image/png"
             maintype, subtype = mime.split("/", 1)
-            message.get_payload()[1].add_related(path.read_bytes(), maintype, subtype, cid=f"<{cid}>")
+            message.get_payload()[1].add_related(
+                path.read_bytes(), maintype, subtype, cid=f"<{cid}>", disposition="inline", filename=path.name
+            )
     return message
 
 
