@@ -1,0 +1,56 @@
+# tech-report
+
+Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (Brasília),
+com uma "habilidade do dia" de estudo. Uso pessoal, um único leitor. Responda em português.
+
+Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
+
+## Decisões que não mudam sem combinar
+
+- Canal: Telegram. Resumo curto no chat e página completa no GitHub Pages (`docs/`).
+- Execução: GitHub Actions (cron 10:00 UTC) + API de LLM + bot. Sem servidor.
+- Leitura de 10 a 15 min, em PT-BR com links originais. Eixos: `ia`, `dados`, `dev`, `carreira`.
+- Habilidade do dia: vem de `skills.yaml` + `history.json`, sem repetir. Não vem das notícias.
+- Modelos: Haiku 5.5 no teste e no ranking, Sonnet 5.5 só na escrita final. Trocáveis em `config.yaml`.
+- Teto de custo: R$ 30/mês (estimado ~R$ 20 em produção). Log de custo diário, alerta acima de R$ 1/dia.
+- MVP sem busca web paga: a seção de mercado usa só RSS.
+- **Repositório público.** Nunca commitar tokens, chaves ou chat_id. Tudo sensível vai em secrets.
+  Progresso pessoal de estudos, quando existir, vai para um repositório privado separado.
+- O modelo só pode citar URLs que vieram do coletor, e cada link é validado antes do envio.
+
+## Estado
+
+| Passo | Situação |
+| --- | --- |
+| 1. Esqueleto (bot, secrets, cron) | feito |
+| 2. Coletor RSS (`sources.yaml`, dedup, janela 24h) | feito |
+| 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | próximo |
+| 4. Resumo em PT-BR com "por que importa" e link | pendente |
+| 5. Habilidade do dia (`skills.yaml`, `history.json`) | pendente |
+| 6. GitHub Pages + resumo curto no Telegram | pendente |
+| 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
+| 8. Duas semanas de uso real e ajuste | pendente |
+
+Ideias anotadas para ajuste: a janela de 24h rende poucos candidatos em dias parados
+(~16 num domingo). Considerar 48h com dedup contra o histórico quando ele existir.
+
+## Comandos
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=src python -m unittest discover -s tests
+PYTHONPATH=src python -m tech_report collect          # grava out/candidates.json
+PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
+```
+
+Secrets do repositório: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Em breve `ANTHROPIC_API_KEY`.
+Localmente, use um `.env` (já no `.gitignore`).
+
+## Convenções
+
+- Python 3.12, só biblioteca padrão quando possível. Dependências em `requirements.txt`.
+- Código novo com testes unitários sem rede (use fetchers falsos, como em `tests/test_collector.py`).
+- Erros de rede nunca devem citar a URL completa nem o token.
+- Cada passo fecha com testes passando e um teste real no Actions (`gh workflow run` ou REST).
+- Mascote em `docs/assets/` (folha, pfp e recortes em `docs/assets/mascot/`): navy `#1B2A41`,
+  âmbar `#FFB703`, off-white `#F5F5F0`.

@@ -106,8 +106,21 @@ class CollectTest(unittest.TestCase):
             raise FeedError("HTTP 404")
         raise AssertionError(url)
 
+    def test_retries_once_after_a_transient_failure(self):
+        calls = []
+
+        def flaky(url):
+            calls.append(url)
+            if len(calls) == 1:
+                raise FeedError("HTTP 503")
+            return RSS
+
+        result = collector.collect([SRC_A], fetcher=flaky, now=NOW, retry_delay=0)
+        self.assertEqual(result.errors, [])
+        self.assertEqual((len(calls), result.total), (2, 1))
+
     def test_collects_by_axis_and_reports_errors(self):
-        result = collector.collect([SRC_A, SRC_B], fetcher=self.fetcher, now=NOW)
+        result = collector.collect([SRC_A, SRC_B], fetcher=self.fetcher, now=NOW, retry_delay=0)
         self.assertEqual([i.title for i in result.items["ia"]], ["Novo modelo & benchmarks"])
         self.assertEqual(result.items["dev"], [])
         self.assertEqual(result.errors, [("B", "HTTP 404")])
@@ -128,7 +141,7 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(data["items"]["ia"][0]["published"], "2026-12-05T12:00:00+00:00")
 
     def test_check_sources_reports_each_feed(self):
-        ok, bad = collector.check_sources([SRC_A, SRC_B], fetcher=self.fetcher)
+        ok, bad = collector.check_sources([SRC_A, SRC_B], fetcher=self.fetcher, retry_delay=0)
         self.assertIsNone(ok.error)
         self.assertEqual((ok.entries, ok.dated), (3, 2))
         self.assertEqual(bad.error, "HTTP 404")

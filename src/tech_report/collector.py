@@ -3,6 +3,7 @@
 import calendar
 import html
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -152,13 +153,23 @@ class CollectResult:
         return sum(len(items) for items in self.items.values())
 
 
-def _load(source: Source, fetcher: Callable[[str], bytes]) -> tuple[Source, list[Item], str | None]:
-    try:
-        return source, parse_feed(fetcher(source.url), source), None
-    except FeedError as error:
-        return source, [], str(error)
-    except Exception as error:  # um feed quebrado não pode derrubar a coleta inteira
-        return source, [], f"erro inesperado: {type(error).__name__}"
+def _load(
+    source: Source,
+    fetcher: Callable[[str], bytes],
+    retries: int = 1,
+    retry_delay: float = 2.0,
+) -> tuple[Source, list[Item], str | None]:
+    """Lê um feed, repetindo uma vez em falhas de rede ou de formato (instabilidade pontual)."""
+    for attempt in range(retries + 1):
+        try:
+            return source, parse_feed(fetcher(source.url), source), None
+        except FeedError as error:
+            if attempt == retries:
+                return source, [], str(error)
+            time.sleep(retry_delay)
+        except Exception as error:  # um feed quebrado não pode derrubar a coleta inteira
+            return source, [], f"erro inesperado: {type(error).__name__}"
+    raise AssertionError("inalcançável")
 
 
 def collect(
@@ -168,10 +179,11 @@ def collect(
     hours: int = 24,
     per_source: int = 5,
     workers: int = 8,
+    retry_delay: float = 2.0,
 ) -> CollectResult:
     now = now or datetime.now(timezone.utc)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        loaded = list(pool.map(lambda s: _load(s, fetcher), sources))
+        loaded = list(pool.map(lambda s: _load(s, fetcher, retry_delay=retry_delay), sources))
     errors = [(source.name, message) for source, _, message in loaded if message]
     everything = [item for _, items, _ in loaded for item in items]
     candidates = cap_per_source(dedupe(within_window(everything, now, hours)), per_source)
@@ -213,10 +225,13 @@ class FeedStatus:
 
 
 def check_sources(
-    sources: list[Source], fetcher: Callable[[str], bytes] = fetch, workers: int = 8
+    sources: list[Source],
+    fetcher: Callable[[str], bytes] = fetch,
+    workers: int = 8,
+    retry_delay: float = 2.0,
 ) -> list[FeedStatus]:
     def check(source: Source) -> FeedStatus:
-        _, items, error = _load(source, fetcher)
+        _, items, error = _load(source, fetcher, retry_delay=retry_delay)
         dates = [i.published for i in items if i.published]
         return FeedStatus(source, error, len(items), len(dates), max(dates) if dates else None)
 
