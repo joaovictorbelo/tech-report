@@ -29,13 +29,7 @@ sources:
   - {name: Vercel, url: "https://vercel.com/atom", axis: dev, weight: 2}
   - {name: InfoQ, url: "https://feed.infoq.com/", axis: dev, weight: 2}
   - {name: ByteByteGo, url: "https://blog.bytebytego.com/feed", axis: dev, weight: 2}
-  - {name: Anima Blog, url: "https://www.animaapp.com/blog/feed/", axis: dev, weight: 1}
-  - {name: "TESTE Anima 1", url: "https://www.animaapp.com/blog/feed", axis: dev, weight: 1, active: false}
-  - {name: "TESTE Anima 2", url: "https://www.animaapp.com/feed/", axis: dev, weight: 1, active: false}
-  - {name: "TESTE Anima 3", url: "https://www.animaapp.com/blog/rss.xml", axis: dev, weight: 1, active: false}
-  - {name: "TESTE Anima 4", url: "https://www.animaapp.com/blog/rss/", axis: dev, weight: 1, active: false}
-  - {name: "TESTE Anima 5", url: "https://www.animaapp.com/blog/index.xml", axis: dev, weight: 1, active: false}
-  - {name: "TESTE Anima 6", url: "https://www.animaapp.com/blog/atom.xml", axis: dev, weight: 1, active: false}
+  - {name: Anima Blog, url: "https://www.animaapp.com/blog/feed/index.xml", axis: dev, weight: 1}
   - {name: Hacker News (150+ pontos), url: "https://hnrss.org/frontpage?points=150", axis: dev, weight: 1}
 
   # Carreira e mercado
