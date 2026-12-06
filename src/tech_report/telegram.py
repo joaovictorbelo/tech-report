@@ -2,11 +2,14 @@
 
 import json
 import mimetypes
+import time
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
+RETRIES = 2
+RETRY_DELAY = 3.0
 API_URL = "https://api.telegram.org/bot{token}/{method}"
 
 
@@ -23,13 +26,20 @@ def _post(token: str, method: str, data: bytes, content_type: str) -> object:
     request = urllib.request.Request(
         API_URL.format(token=token, method=method), data=data, headers={"Content-Type": content_type}
     )
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = json.load(response)
-    except urllib.error.HTTPError as error:
-        raise TelegramError(f"{method} falhou: HTTP {error.code}") from None
-    except urllib.error.URLError:
-        raise TelegramError(f"{method} falhou: sem conexão com o Telegram") from None
+    body = None
+    for attempt in range(RETRIES + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                body = json.load(response)
+            break
+        except urllib.error.HTTPError as error:
+            raise TelegramError(f"{method} falhou: HTTP {error.code}") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if attempt < RETRIES:  # falha de rede costuma ser passageira: tenta de novo
+                time.sleep(RETRY_DELAY)
+                continue
+            kind = type(getattr(error, "reason", error)).__name__
+            raise TelegramError(f"{method} falhou: sem conexão com o Telegram ({kind})") from None
     if not body.get("ok"):
         raise TelegramError(f"{method} falhou: {body.get('description', 'erro desconhecido')}")
     return body["result"]

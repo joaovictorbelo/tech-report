@@ -46,5 +46,52 @@ class MultipartTest(unittest.TestCase):
         self.assertTrue(body.endswith(f"--{boundary}--\r\n".encode()))
 
 
+class RetryTest(unittest.TestCase):
+    def setUp(self):
+        import json
+        import urllib.error
+        from unittest import mock
+
+        from tech_report import telegram
+
+        self.telegram, self.error, self.mock, self.json = telegram, urllib.error, mock, json
+
+    def _response(self):
+        import io
+
+        return io.BytesIO(self.json.dumps({"ok": True, "result": 1}).encode())
+
+    def test_retries_network_errors_then_succeeds(self):
+        calls = [self.error.URLError(OSError("falha")), self._response()]
+
+        def fake(request, timeout):
+            item = calls.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        with self.mock.patch.object(self.telegram.urllib.request, "urlopen", fake), self.mock.patch.object(
+            self.telegram.time, "sleep"
+        ):
+            self.assertEqual(self.telegram.call("TOKEN", "getMe"), 1)
+
+    def test_gives_up_after_retries_without_leaking_token(self):
+        with self.mock.patch.object(
+            self.telegram.urllib.request, "urlopen", side_effect=self.error.URLError(OSError("x"))
+        ) as opened, self.mock.patch.object(self.telegram.time, "sleep"):
+            with self.assertRaises(self.telegram.TelegramError) as ctx:
+                self.telegram.call("SEGREDO123", "sendMessage")
+        self.assertEqual(opened.call_count, self.telegram.RETRIES + 1)
+        self.assertNotIn("SEGREDO123", str(ctx.exception))
+        self.assertIn("sem conexão", str(ctx.exception))
+
+    def test_http_errors_are_not_retried(self):
+        err = self.error.HTTPError("https://x", 401, "no", {}, None)
+        with self.mock.patch.object(self.telegram.urllib.request, "urlopen", side_effect=err) as opened:
+            with self.assertRaisesRegex(self.telegram.TelegramError, "HTTP 401"):
+                self.telegram.call("T", "getMe")
+        self.assertEqual(opened.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
