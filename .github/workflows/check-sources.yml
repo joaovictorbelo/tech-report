@@ -1,0 +1,24 @@
+name: check-sources
+
+# Testa cada feed de sources.yaml e mostra o resultado no resumo da execução.
+# Rode depois de adicionar ou trocar fontes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m tech_report check-sources

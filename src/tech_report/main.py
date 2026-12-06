@@ -1,15 +1,22 @@
 """Pontos de entrada do tech-report.
 
 Comandos:
-  hello             envia a mensagem de teste diária (passo 1 do plano)
+  collect           coleta os feeds de sources.yaml e grava os candidatos em JSON
+  check-sources     testa cada feed de sources.yaml e mostra quais respondem
+  hello             envia a mensagem de teste (passo 1 do plano)
   alert             avisa no Telegram que o workflow falhou
   discover-chat-id  descobre o chat_id e o envia ao próprio bot
 """
 
+import argparse
+import json
 import os
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
-from . import telegram
+from . import collector, telegram
+from .sources import SourcesError, load_sources
 
 
 def _env(name: str) -> str:
@@ -19,28 +26,24 @@ def _env(name: str) -> str:
     return value
 
 
-def hello() -> int:
-    telegram.send_message(
-        _env("TELEGRAM_BOT_TOKEN"),
-        _env("TELEGRAM_CHAT_ID"),
-        "Tech Report: o esqueleto está no ar. Esta é a mensagem de teste das 7h.",
-    )
+def _send(text: str) -> None:
+    telegram.send_message(_env("TELEGRAM_BOT_TOKEN"), _env("TELEGRAM_CHAT_ID"), text)
+
+
+def hello(args: argparse.Namespace) -> int:
+    _send("Tech Report: o esqueleto está no ar. Esta é a mensagem de teste das 7h.")
     return 0
 
 
-def alert() -> int:
+def alert(args: argparse.Namespace) -> int:
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
-    telegram.send_message(
-        _env("TELEGRAM_BOT_TOKEN"),
-        _env("TELEGRAM_CHAT_ID"),
-        f"Tech Report: a rotina de hoje falhou.\n{server}/{repo}/actions/runs/{run_id}",
-    )
+    _send(f"Tech Report: a rotina de hoje falhou.\n{server}/{repo}/actions/runs/{run_id}")
     return 0
 
 
-def discover_chat_id() -> int:
+def discover_chat_id(args: argparse.Namespace) -> int:
     token = _env("TELEGRAM_BOT_TOKEN")
     chat_id = telegram.latest_chat_id(telegram.call(token, "getUpdates"))
     if chat_id is None:
@@ -57,17 +60,82 @@ def discover_chat_id() -> int:
     return 0
 
 
-COMMANDS = {"hello": hello, "alert": alert, "discover-chat-id": discover_chat_id}
+def collect(args: argparse.Namespace) -> int:
+    sources = load_sources(args.sources)
+    now = datetime.now(timezone.utc)
+    result = collector.collect(sources, now=now, hours=args.hours, per_source=args.per_source)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(collector.to_json(result, now, args.hours), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    counts = " · ".join(f"{axis}: {len(items)}" for axis, items in result.items.items())
+    print(f"{result.total} candidatos de {result.read} itens lidos ({counts}). Saída: {out}")
+    for name, message in result.errors:
+        print(f"ERRO {name}: {message}")
+    if args.notify:
+        lines = [f"Tech Report: {result.total} candidatos nas últimas {args.hours}h.", counts]
+        if result.errors:
+            names = ", ".join(name for name, _ in result.errors)
+            lines.append(f"Feeds com erro ({len(result.errors)}): {names}")
+        _send("\n".join(lines))
+    # Só falha a rotina se nenhum feed respondeu; um feed fora do ar não derruba o resto.
+    return 1 if sources and len(result.errors) == len(sources) else 0
+
+
+def check_sources(args: argparse.Namespace) -> int:
+    statuses = collector.check_sources(load_sources(args.sources, only_active=False))
+    ok = [s for s in statuses if not s.error]
+    rows = ["| Fonte | Eixo | Resultado |", "| --- | --- | --- |"]
+    for status in statuses:
+        if status.error:
+            detail = f"ERRO: {status.error}"
+        elif status.newest:
+            newest = status.newest.strftime("%Y-%m-%d %H:%M UTC")
+            detail = f"ok, {status.entries} itens ({status.dated} com data), mais recente {newest}"
+        else:
+            detail = f"ok, {status.entries} itens, nenhum com data"
+        print(f"{'ERRO' if status.error else 'OK  '} {status.source.name}: {detail}")
+        rows.append(f"| {status.source.name} | {status.source.axis} | {detail} |")
+    print(f"\n{len(ok)} de {len(statuses)} feeds responderam.")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(f"### {len(ok)} de {len(statuses)} feeds responderam\n\n")
+            handle.write("\n".join(rows) + "\n")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="tech_report", description=__doc__)
+    commands = parser.add_subparsers(dest="command")
+    commands.add_parser("hello").set_defaults(run=hello)
+    commands.add_parser("alert").set_defaults(run=alert)
+    commands.add_parser("discover-chat-id").set_defaults(run=discover_chat_id)
+
+    collect_parser = commands.add_parser("collect")
+    collect_parser.add_argument("--sources", default="sources.yaml")
+    collect_parser.add_argument("--out", default="out/candidates.json")
+    collect_parser.add_argument("--hours", type=int, default=24)
+    collect_parser.add_argument("--per-source", type=int, default=5)
+    collect_parser.add_argument("--notify", action="store_true", help="resume a coleta no Telegram")
+    collect_parser.set_defaults(run=collect)
+
+    check_parser = commands.add_parser("check-sources")
+    check_parser.add_argument("--sources", default="sources.yaml")
+    check_parser.set_defaults(run=check_sources)
+    return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    command = args[0] if args else "hello"
-    if command not in COMMANDS:
-        print(f"Comando desconhecido: {command}. Use um de: {', '.join(COMMANDS)}")
-        return 2
+    args = build_parser().parse_args(sys.argv[1:] if argv is None else argv)
+    run = getattr(args, "run", hello)
     try:
-        return COMMANDS[command]()
+        return run(args)
+    except SourcesError as error:
+        print(f"Erro em sources.yaml: {error}")
+        return 2
     except telegram.TelegramError as error:
         print(f"Erro: {error}")
         return 1

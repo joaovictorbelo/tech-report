@@ -1,0 +1,36 @@
+# Fontes do tech-report. Para adicionar uma fonte, inclua um bloco e faça commit.
+#
+# axis:   ia | dados | dev | carreira
+# weight: 1 a 5 (peso no desempate do ranking; 3 = fonte primária ou oficial)
+# active: false desativa a fonte sem apagá-la
+#
+# Lista inicial de partida. Rode o workflow "check-sources" para ver quais feeds respondem.
+
+sources:
+  # IA
+  - {name: OpenAI News, url: "https://openai.com/news/rss.xml", axis: ia, weight: 3}
+  - {name: Google DeepMind Blog, url: "https://deepmind.google/blog/rss.xml", axis: ia, weight: 3}
+  - {name: Google AI Blog, url: "https://blog.google/technology/ai/rss/", axis: ia, weight: 3}
+  - {name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml", axis: ia, weight: 3}
+  - {name: Simon Willison, url: "https://simonwillison.net/atom/everything/", axis: ia, weight: 2}
+  - {name: Import AI, url: "https://importai.substack.com/feed", axis: ia, weight: 2}
+
+  # Dados e ML
+  - {name: Data Engineering Weekly, url: "https://www.dataengineeringweekly.com/feed", axis: dados, weight: 2}
+  - {name: Seattle Data Guy, url: "https://seattledataguy.substack.com/feed", axis: dados, weight: 2}
+  - {name: Databricks Blog, url: "https://www.databricks.com/feed", axis: dados, weight: 2}
+  - {name: KDnuggets, url: "https://www.kdnuggets.com/feed", axis: dados, weight: 1}
+  - {name: Towards Data Science, url: "https://towardsdatascience.com/feed", axis: dados, weight: 1}
+
+  # Desenvolvimento web e software
+  - {name: GitHub Blog, url: "https://github.blog/feed/", axis: dev, weight: 3}
+  - {name: web.dev, url: "https://web.dev/feed.xml", axis: dev, weight: 2}
+  - {name: Vercel, url: "https://vercel.com/atom", axis: dev, weight: 2}
+  - {name: InfoQ, url: "https://feed.infoq.com/", axis: dev, weight: 2}
+  - {name: ByteByteGo, url: "https://blog.bytebytego.com/feed", axis: dev, weight: 2}
+  - {name: Hacker News (150+ pontos), url: "https://hnrss.org/frontpage?points=150", axis: dev, weight: 1}
+
+  # Carreira e mercado
+  - {name: The Pragmatic Engineer, url: "https://newsletter.pragmaticengineer.com/feed", axis: carreira, weight: 3}
+  - {name: Stack Overflow Blog, url: "https://stackoverflow.blog/feed/", axis: carreira, weight: 2}
+  - {name: DEV Community (career), url: "https://dev.to/feed/tag/career", axis: carreira, weight: 1}

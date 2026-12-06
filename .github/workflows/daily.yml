@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  send:
+  run:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -25,8 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Enviar mensagem de teste
-        run: python -m tech_report hello
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Coletar candidatos e resumir no Telegram
+        run: python -m tech_report collect --notify
       - name: Avisar falha no Telegram
         if: failure()
         run: python -m tech_report alert
