@@ -84,6 +84,22 @@ class RenderTest(unittest.TestCase):
         long_text = " ".join(["palavra"] * 1000)
         self.assertEqual(site.reading_minutes({"items": {"ia": [{"title": "t", "what": long_text}]}, "skill": None}), 5)
 
+    def test_save_button_and_snapshot_for_reading_later(self):
+        self.assertIn('data-save', self.page)
+        self.assertIn("Tenho interesse", self.page)
+        self.assertIn('data-axis="ia"', self.page)
+        self.assertIn('data-edition="2026-12-06"', self.page)
+        self.assertIn('data-title="Modelo &lt;novo&gt; &amp; rápido"', self.page)
+        self.assertIn('href="salvos.html"', self.page)  # link na abertura e no rodapé
+        self.assertNotIn("TEXTO DO ARTIGO", self.page)
+
+    def test_saved_page_is_a_static_shell(self):
+        page = site.render_saved()
+        for needle in ('data-page="saved"', 'id="saved-list"', 'id="export"', 'id="import"', "salvos.js", "Nada salvo ainda"):
+            self.assertIn(needle, page)
+        self.assertIn('<option value="design">Design</option>', page)
+        self.assertNotIn('class="saved-link"', page)  # a própria página não aponta para si
+
     def test_prefix_for_nested_pages(self):
         page = site.render_edition(site.public_edition(WRITTEN, NOW), "../", "2026-12-05.html", None, "../arquivo.html")
         self.assertIn('href="../assets/site.css"', page)
@@ -105,6 +121,7 @@ class BuildTest(unittest.TestCase):
             index = (root / "index.html").read_text(encoding="utf-8")
             self.assertIn('href="edicoes/2026-12-05.html" rel="prev"', index)
             self.assertNotIn('rel="next"', index)
+            self.assertTrue((root / "salvos.html").exists())
             archive = (root / "arquivo.html").read_text(encoding="utf-8")
             self.assertIn('href="index.html"', archive)
             self.assertIn('href="edicoes/2026-12-05.html"', archive)

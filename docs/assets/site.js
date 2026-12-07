@@ -62,6 +62,7 @@
       var url = btn.dataset.copy;
       function done(ok) {
         label.textContent = ok ? "Link copiado" : "Não consegui copiar";
+        if (window.TR) window.TR.toast(label.textContent);
         clearTimeout(timer); timer = setTimeout(function () { label.textContent = original; }, 1800);
       }
       if (navigator.clipboard && window.isSecureContext) {
@@ -74,6 +75,72 @@
       }
     });
   });
+
+  /* para ler depois (salvos): lista no localStorage, com cópia do item porque as edições antigas saem do site */
+  var SAVED_KEY = "tr-saved", SAVED_LIMIT = 500;
+  function validSaved(e) {
+    return !!e && typeof e.id === "string" && /^[a-z0-9]{4,32}$/.test(e.id) && typeof e.url === "string" &&
+      /^https?:\/\//i.test(e.url) && typeof e.title === "string" && e.title.length > 0;
+  }
+  function loadSaved() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SAVED_KEY) || "null");
+      if (d && d.v === 1 && Array.isArray(d.items)) return d.items.filter(validSaved);
+    } catch (e) {}
+    return [];
+  }
+  function writeSaved(items) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ v: 1, items: items.slice(0, SAVED_LIMIT) })); return true; }
+    catch (e) { return false; }
+  }
+  var toastEl, toastTimer;
+  function toast(message, actionLabel, onAction) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "toast"; toastEl.setAttribute("role", "status"); toastEl.setAttribute("aria-live", "polite");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = message;
+    if (actionLabel) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = actionLabel;
+      b.addEventListener("click", function () { toastEl.classList.remove("show"); onAction(); });
+      toastEl.appendChild(b);
+    }
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, actionLabel ? 6000 : 2200);
+  }
+  function paintCount() {
+    var n = loadSaved().length;
+    document.querySelectorAll("[data-saved-count]").forEach(function (el) { el.textContent = n ? String(n) : ""; });
+  }
+  window.TR = { loadSaved: loadSaved, writeSaved: writeSaved, validSaved: validSaved, toast: toast, paintCount: paintCount, SAVED_LIMIT: SAVED_LIMIT };
+  paintCount();
+  var saveItems = document.querySelectorAll(".it[data-id] .save");
+  function paintSaveButtons() {
+    var ids = {};
+    loadSaved().forEach(function (e) { ids[e.id] = true; });
+    saveItems.forEach(function (btn) {
+      var on = !!ids[btn.closest(".it").dataset.id];
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector("span").textContent = on ? "Salvo" : "Tenho interesse";
+    });
+  }
+  saveItems.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var it = btn.closest(".it"), id = it.dataset.id, list = loadSaved();
+      var at = list.findIndex(function (e) { return e.id === id; });
+      if (at >= 0) list.splice(at, 1);
+      else list.unshift({ id: id, url: it.dataset.url, title: it.dataset.title, source: it.dataset.source || "", what: it.dataset.what || "",
+        axis: it.dataset.axis || "", edition: it.dataset.edition || "", savedAt: new Date().toISOString(), read: false });
+      if (!writeSaved(list)) { toast("Não consegui salvar neste navegador."); return; }
+      paintSaveButtons(); paintCount();
+      toast(at >= 0 ? "Removido da lista." : "Salvo para ler depois.");
+    });
+  });
+  paintSaveButtons();
+  window.addEventListener("storage", function (ev) { if (ev.key === SAVED_KEY) { paintSaveButtons(); paintCount(); } });
 
   /* índice ativo */
   var links = Array.prototype.slice.call(document.querySelectorAll(".nav a"));

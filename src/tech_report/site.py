@@ -30,6 +30,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>'
 ICON_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>'
+ICON_SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
 ICON_THEME = (
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>'
     '<path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'
@@ -109,7 +110,7 @@ def _item_date(published: str | None) -> str:
     return f"{local.day} {MONTHS_SHORT[local.month - 1]}"
 
 
-def _item_html(item: dict, page_url: str) -> str:
+def _item_html(item: dict, axis: str, edition_date: str) -> str:
     url = _esc(_safe_url(item["url"]))
     what, why = item.get("what", ""), item.get("why", "")
     if not what and not why:
@@ -126,21 +127,26 @@ def _item_html(item: dict, page_url: str) -> str:
         parts.append(f'<div class="why"><strong>Por que importa:</strong>{_esc(why)}</div>')
     parts.append(
         f'<div class="act"><a class="main" href="{url}" rel="noopener noreferrer" target="_blank">Ler original {ICON_OUT}</a>'
-        f'<button type="button" data-copy="{url}">{ICON_COPY}<span>Copiar link</span></button></div>'
+        f'<button type="button" class="save" data-save aria-pressed="false">{ICON_SAVE}<span>Tenho interesse</span></button>'
+        f'<button type="button" data-copy="{url}" aria-label="Copiar link">{ICON_COPY}<span>Copiar link</span></button></div>'
+    )
+    snapshot = (
+        f' data-url="{url}" data-title="{_esc(item["title"])}" data-source="{_esc(item.get("source", ""))}"'
+        f' data-what="{_esc((what or why)[:300])}" data-axis="{_esc(axis)}" data-edition="{_esc(edition_date)}"'
     )
     return (
-        f'<article class="it" id="i-{iid}" data-id="{iid}">'
+        f'<article class="it" id="i-{iid}" data-id="{iid}"{snapshot}>'
         f'<button type="button" class="rd" aria-pressed="false" aria-label="Marcar como lido"><span></span></button>'
         f"<div>{''.join(parts)}</div></article>"
     )
 
 
-def _axis_html(axis: str, items: list[dict], page_url: str) -> str:
+def _axis_html(axis: str, items: list[dict], edition_date: str) -> str:
     noun = "item" if len(items) == 1 else "itens"
     return (
         f'<section id="{axis}" aria-labelledby="h-{axis}"><div class="sec"><h2 id="h-{axis}"><span class="mark"></span>'
         f"{_esc(AXIS_NAMES[axis])}<small>{len(items)} {noun}</small></h2></div>"
-        + "".join(_item_html(item, page_url) for item in items)
+        + "".join(_item_html(item, axis, edition_date) for item in items)
         + "</section>"
     )
 
@@ -185,11 +191,18 @@ def _head(title: str, description: str, prefix: str) -> str:
     )
 
 
-def _screen(h1: str, line: str, extra: str = "") -> str:
+def _screen(h1: str, line: str, extra: str = "", prefix: str = "", saved_link: bool = True) -> str:
+    link = (
+        f'<a class="saved-link" href="{prefix}salvos.html" aria-label="Para ler depois">{ICON_SAVE}'
+        '<span data-saved-count></span></a>'
+        if saved_link
+        else ""
+    )
     return (
         f'<header class="screen"><div class="bot" role="img" aria-label="Robô do Tech Report"></div>'
-        f"<h1>{_esc(h1)}</h1><p>{_esc(line)}</p>{extra}"
-        f'<button type="button" class="theme" aria-label="Trocar tema">{ICON_THEME}</button></header>'
+        f"<h1>{_esc(h1)}</h1><p>{_esc(line)}</p>"
+        f'<div class="screen-foot">{extra}{link}'
+        f'<button type="button" class="theme" aria-label="Trocar tema">{ICON_THEME}</button></div></header>'
     )
 
 
@@ -198,6 +211,7 @@ def _footer(prefix: str, prev_page: str | None, next_page: str | None, archive_h
     if prev_page:
         links.append(f'<a href="{prev_page}" rel="prev">Edição anterior</a>')
     links.append(f'<a href="{archive_href}">Todas as edições</a>')
+    links.append(f'<a href="{prefix}salvos.html">Para ler depois</a>')
     if next_page:
         links.append(f'<a href="{next_page}" rel="next">Próxima edição</a>')
     return (
@@ -233,7 +247,7 @@ def render_edition(
         if nav
         else ""
     )
-    body = "".join(_axis_html(axis, edition["items"][axis], "") for axis in AXIS_NAMES if axis in edition["items"])
+    body = "".join(_axis_html(axis, edition["items"][axis], edition["date"]) for axis in AXIS_NAMES if axis in edition["items"])
     if skill:
         body += _skill_html(skill, prefix)
     if not body:
@@ -241,7 +255,7 @@ def render_edition(
     return (
         _head(title, line, prefix)
         + '<body><div class="progress" aria-hidden="true"></div><div class="wrap">'
-        + _screen(f"Bom dia, {weekday}.", line, chip)
+        + _screen(f"Bom dia, {weekday}.", line, chip, prefix)
         + nav_html
         + f"<main>{body}</main>"
         + _footer(prefix, prev_page, next_page, archive_href)
@@ -276,10 +290,34 @@ def render_archive(editions: list[dict], prefix: str = "") -> str:
     return (
         _head("Tech Report · Edições anteriores", "Edições anteriores do Tech Report", prefix)
         + '<body><div class="wrap">'
-        + _screen("Edições anteriores", f"Uma página por dia, últimos {KEEP_DAYS} dias.")
+        + _screen("Edições anteriores", f"Uma página por dia, últimos {KEEP_DAYS} dias.", "", prefix)
         + f'<main class="arch">{listing}</main>'
-        + '<footer class="foot"><nav aria-label="Voltar"><a href="index.html">Voltar para hoje</a></nav></footer>'
+        + '<footer class="foot"><nav aria-label="Voltar"><a href="index.html">Voltar para hoje</a>'
+        + f'<a href="{prefix}salvos.html">Para ler depois</a></nav></footer>'
         + f'</div><script src="{prefix}assets/site.js" defer></script></body></html>'
+    )
+
+
+def render_saved(prefix: str = "") -> str:
+    """Página 'Para ler depois'. O esqueleto é estático; a lista vem do localStorage do navegador (salvos.js)."""
+    axes = "".join(f'<option value="{axis}">{_esc(name)}</option>' for axis, name in AXIS_NAMES.items())
+    return (
+        _head("Tech Report · Para ler depois", "Artigos que você marcou para ler depois", prefix)
+        + '<body data-page="saved"><div class="wrap">'
+        + _screen("Ler depois", "Carregando sua lista…", "", prefix, saved_link=False)
+        + '<main class="saved"><noscript><p class="empty">Esta página precisa de JavaScript para mostrar sua lista.</p></noscript>'
+        + '<div class="toolbar" hidden><label class="sel"><span>Eixo</span><select id="axis-filter"><option value="">Todos</option>'
+        + axes
+        + '</select></label><button type="button" class="pill" id="toggle-read" aria-pressed="false"></button></div>'
+        + '<ol class="saved-list" id="saved-list"></ol>'
+        + f'<div class="empty-state" id="saved-empty" hidden><img src="{prefix}assets/mascot/thinking.png" width="96" height="96" alt="Robô pensando">'
+        + '<p>Nada salvo ainda. Toque em "Tenho interesse" em um item para guardá-lo aqui.</p></div>'
+        + '<div class="tools"><p>Sua lista fica só neste navegador. Exporte para guardar uma cópia ou levar para outro aparelho.</p>'
+        + '<div class="tool-row"><button type="button" class="pill" id="export">Exportar</button>'
+        + '<label class="pill file">Importar<input type="file" id="import" accept="application/json,.json" hidden></label></div></div></main>'
+        + '<footer class="foot"><nav aria-label="Voltar"><a href="index.html">Voltar para hoje</a>'
+        + '<a href="arquivo.html">Todas as edições</a></nav></footer>'
+        + f'</div><script src="{prefix}assets/site.js" defer></script><script src="{prefix}assets/salvos.js" defer></script></body></html>'
     )
 
 
@@ -334,6 +372,8 @@ def build_site(docs: str | Path, edition: dict | None, keep_days: int = KEEP_DAY
         written.append("index.html")
     (root / "arquivo.html").write_text(render_archive(editions), encoding="utf-8")
     written.append("arquivo.html")
+    (root / "salvos.html").write_text(render_saved(), encoding="utf-8")
+    written.append("salvos.html")
     return written
 
 
