@@ -8,7 +8,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 ## Decisões que não mudam sem combinar
 
 - Canal: e-mail hoje (Telegram pausado, código pronto). Resumo curto no canal e página completa no GitHub Pages (`docs/`).
-- Execução: GitHub Actions (cron 10:00 UTC) + API de LLM + bot. Sem servidor.
+- Execução: GitHub Actions (dois crons: 09:47 e 10:37 UTC, o segundo só roda se o primeiro não enviou) + API de LLM + bot. Sem servidor.
 - Leitura de 10 a 15 min, em PT-BR com links originais. Eixos: `ia`, `dados`, `dev`, `design`, `carreira` (design com 2 a 4 itens, em `ranking.axis_limits`).
 - Habilidade do dia: vem de `skills.yaml` + `history.json`, sem repetir. Não vem das notícias.
 - Modelos: Haiku 5.5 no teste e no ranking, Sonnet 5.5 só na escrita final. Trocáveis em `config.yaml`.
@@ -59,6 +59,10 @@ descartados. Falha na lição vira aviso, o resumo sai mesmo assim. `write --not
 `history.json` (habilidade + links enviados, 30 dias) só depois de algum canal entregar; o
 `collect` remove candidatos enviados nos últimos 14 dias (os de hoje não contam). O workflow
 `daily` commita o `history.json` (permissão `contents: write`), o que também mantém o cron vivo.
+
+Cron (07/12/2026): o cron único de 10:00 UTC não disparou no dia 07 (o GitHub atrasa e descarta crons de hora cheia). Agora são dois
+crons fora de hora cheia; o passo `Já enviado hoje?` (`tech_report already-sent`, lê `history.json`) pula o segundo se a edição
+do dia já saiu. Disparo manual (`workflow_dispatch`) sempre envia. Falta o alerta de "edição não saiu" no passo 7.
 
 Site (passo 6): `site.py` gera `docs/index.html` (edição mais recente), `docs/edicoes/AAAA-MM-DD.html`,
 `docs/arquivo.html` e `docs/data/AAAA-MM-DD.json` (só título, link, fonte, data, texto escrito e habilidade; nunca

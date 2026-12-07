@@ -356,6 +356,22 @@ def build_site_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def already_sent(args: argparse.Namespace) -> int:
+    """Diz se a edição de hoje (data de Brasília) já foi enviada. Escreve `sent=true|false` em $GITHUB_OUTPUT.
+
+    Serve para o segundo cron do dia: se o primeiro já entregou, o segundo não gasta nada.
+    """
+    data = history.load(args.history)
+    day = history.today(datetime.now(timezone.utc))
+    sent = any(entry["date"] == day for entry in data["items"]) or any(entry["date"] == day for entry in data["skills"])
+    print(f"Edição de {day}: {'já enviada' if sent else 'ainda não enviada'}.")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"sent={'true' if sent else 'false'}\n")
+    return 0
+
+
 def check_sources(args: argparse.Namespace) -> int:
     statuses = collector.check_sources(load_sources(args.sources, only_active=False))
     ok = [s for s in statuses if not s.error]
@@ -428,6 +444,10 @@ def build_parser() -> argparse.ArgumentParser:
     site_parser.add_argument("--docs", default="docs")
     site_parser.add_argument("--written", default=None, help="inclui a edição de um written.json, como out/written.json")
     site_parser.set_defaults(run=build_site_command)
+
+    sent_parser = commands.add_parser("already-sent")
+    sent_parser.add_argument("--history", default="history.json")
+    sent_parser.set_defaults(run=already_sent)
 
     check_parser = commands.add_parser("check-sources")
     check_parser.add_argument("--sources", default="sources.yaml")

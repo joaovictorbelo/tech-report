@@ -1,9 +1,12 @@
 name: daily
 
 on:
+  # Dois disparos por dia, em minutos fora de hora cheia: o GitHub atrasa e às vezes descarta crons.
+  # O segundo só roda se o primeiro não tiver enviado a edição do dia (passo "Já enviado hoje?").
   schedule:
-    - cron: "0 10 * * *" # 10:00 UTC = 7h em Brasília
-  workflow_dispatch:
+    - cron: "47 9 * * *" # 09:47 UTC = 6h47 em Brasília
+    - cron: "37 10 * * *" # 10:37 UTC = 7h37 em Brasília (reserva)
+  workflow_dispatch: # execução manual sempre envia
 
 permissions:
   contents: write # para commitar o history.json
@@ -34,13 +37,21 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Já enviado hoje?
+        id: guard
+        if: github.event_name == 'schedule'
+        run: python -m tech_report already-sent
       - name: Coletar candidatos
+        if: steps.guard.outputs.sent != 'true'
         run: python -m tech_report collect
       - name: Escolher os melhores itens
+        if: steps.guard.outputs.sent != 'true'
         run: python -m tech_report rank
       - name: Escrever os itens e enviar (delivery.channels)
+        if: steps.guard.outputs.sent != 'true'
         run: python -m tech_report write --site --notify
       - name: Salvar histórico e site
+        if: steps.guard.outputs.sent != 'true'
         run: |
           git config user.name "tech-report-bot"
           git config user.email "tech-report-bot@users.noreply.github.com"

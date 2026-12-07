@@ -115,3 +115,32 @@ class HistoryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlreadySentTest(unittest.TestCase):
+    def run_cmd(self, data, tmp):
+        import argparse
+        import os
+        from tech_report import main as app
+
+        path = Path(tmp) / "history.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        output = Path(tmp) / "out.txt"
+        output.unlink(missing_ok=True)
+        os.environ["GITHUB_OUTPUT"] = str(output)
+        try:
+            app.already_sent(argparse.Namespace(history=str(path)))
+        finally:
+            os.environ.pop("GITHUB_OUTPUT")
+        return output.read_text(encoding="utf-8").strip()
+
+    def test_detects_today_in_brasilia_time(self):
+        import tempfile
+        from datetime import datetime, timezone
+
+        today = history.today(datetime.now(timezone.utc))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_cmd({"items": [{"url": "https://a/", "date": today}], "skills": []}, tmp), "sent=true")
+            self.assertEqual(self.run_cmd({"items": [], "skills": [{"id": "x", "date": today}]}, tmp), "sent=true")
+            self.assertEqual(self.run_cmd({"items": [{"url": "https://a/", "date": "2000-01-01"}], "skills": []}, tmp), "sent=false")
+            self.assertEqual(self.run_cmd({"items": [], "skills": []}, tmp), "sent=false")
