@@ -38,7 +38,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
 | 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); envio por e-mail testado no Actions, com mascote inline funcionando; falta o usuário avaliar qualidade e tamanho dos textos |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | código e testes prontos (115 testes); falta o teste real no Actions e o usuário avaliar a lição |
-| 6. GitHub Pages + e-mail curto com link | código e testes prontos (136 testes); falta ativar o Pages (Settings → Pages → branch `main`, pasta `/docs`) e o teste real no Actions; resumo curto no Telegram fica para quando houver bot |
+| 6. GitHub Pages + e-mail curto com link | feito: Pages ativo (branch `main`, `/docs`), teste real no Actions ok (e-mail curto + página); falta o usuário avaliar a página no celular; resumo curto no Telegram fica para quando houver bot |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
 | 8. Duas semanas de uso real e ajuste | pendente |
 
