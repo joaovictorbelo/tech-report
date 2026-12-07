@@ -1,6 +1,6 @@
 # tech-report
 
-Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (Brasília),
+Resumo diário de tecnologia, IA, dados e carreira, enviado por e-mail às 7h (Brasília; Telegram pausado),
 com uma "habilidade do dia" de estudo. Uso pessoal, um único leitor. Responda em português.
 
 Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
@@ -40,7 +40,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | código e testes prontos (115 testes); falta o teste real no Actions e o usuário avaliar a lição |
 | 6. GitHub Pages + e-mail curto com link | feito: Pages ativo (branch `main`, `/docs`), teste real no Actions ok (e-mail curto + página); falta o usuário avaliar a página no celular; resumo curto no Telegram fica para quando houver bot |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | código e testes prontos (153 testes); heartbeat testado no Actions em modo teste (aviso por e-mail ok); falta ver `costs.json` ser gravado e a trava dos dois crons numa execução agendada real (07/12 já foi manual) |
-| 8. Duas semanas de uso real e ajuste | pendente |
+| 8. Duas semanas de uso real e ajuste | em andamento desde 07/12/2026; critérios de sucesso em `BENCHMARK.md` |
 
 Janela subiu de 24h para 48h (`collect.window_hours` em `config.yaml`), porque 24h rendeu só ~16
 candidatos num domingo. Com 48h o mesmo item pode reaparecer em dois dias seguidos até o passo 5
@@ -85,6 +85,12 @@ Para ler depois (07/12/2026): botão "Tenho interesse" em cada item e página `d
 escondidos por padrão, remover com desfazer, exportar/importar JSON). Guarda uma cópia do item em `localStorage` (`tr-saved`, até
 500), só no navegador: não sincroniza entre aparelhos. Sincronização real exigiria serviço externo (quebra "sem servidor"):
 fica para depois, combinar antes.
+
+Hipóteses a avaliar no passo 8 (não implementar antes; decisão com os números do `BENCHMARK.md`): (1) afinidade com o que
+o usuário salva ("Tenho interesse"): candidatos parecidos com os salvos sobem no ranking; exige tirar os salvos do
+navegador, ou seja, sincronização, que quebra "sem servidor" (combinar antes); (2) busca semântica no arquivo (edições
+em `docs/data`, só dados públicos), com embeddings multilíngues (Anthropic não tem API de embeddings) e índice em arquivo
+no repositório; uma busca por texto simples no navegador pode bastar. Dedupe semântico só se aparecerem repetições.
 
 Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
 
