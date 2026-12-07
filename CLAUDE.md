@@ -39,7 +39,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); envio por e-mail testado no Actions, com mascote inline funcionando; falta o usuário avaliar qualidade e tamanho dos textos |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | código e testes prontos (115 testes); falta o teste real no Actions e o usuário avaliar a lição |
 | 6. GitHub Pages + e-mail curto com link | feito: Pages ativo (branch `main`, `/docs`), teste real no Actions ok (e-mail curto + página); falta o usuário avaliar a página no celular; resumo curto no Telegram fica para quando houver bot |
-| 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
+| 7. Robustez: retry, alerta, heartbeat, log de custo | código e testes prontos (153 testes); heartbeat testado no Actions em modo teste (aviso por e-mail ok); falta ver `costs.json` ser gravado e a trava dos dois crons numa execução agendada real (07/12 já foi manual) |
 | 8. Duas semanas de uso real e ajuste | pendente |
 
 Janela subiu de 24h para 48h (`collect.window_hours` em `config.yaml`), porque 24h rendeu só ~16
@@ -62,7 +62,7 @@ descartados. Falha na lição vira aviso, o resumo sai mesmo assim. `write --not
 
 Cron (07/12/2026): o cron único de 10:00 UTC não disparou no dia 07 (o GitHub atrasa e descarta crons de hora cheia). Agora são dois
 crons fora de hora cheia; o passo `Já enviado hoje?` (`tech_report already-sent`, lê `history.json`) pula o segundo se a edição
-do dia já saiu. Disparo manual (`workflow_dispatch`) sempre envia. Falta o alerta de "edição não saiu" no passo 7.
+do dia já saiu. Disparo manual (`workflow_dispatch`) sempre envia. 
 
 Site (passo 6): `site.py` gera `docs/index.html` (edição mais recente), `docs/edicoes/AAAA-MM-DD.html`,
 `docs/arquivo.html` e `docs/data/AAAA-MM-DD.json` (só título, link, fonte, data, texto escrito e habilidade; nunca
@@ -73,6 +73,13 @@ no e-mail); sem `--site` ou se a geração falhar, o e-mail leva a edição comp
 (self-hosted em `docs/assets/fonts/`), tema claro/escuro seguindo o aparelho (botão alterna), robô acenando e piscando
 (`mascot/wave-sprite.webp`, 49 quadros, gerado do vídeo do usuário), índice fixo, marcar lido e copiar link só em `localStorage`. Página com `noindex`.
 O workflow `daily` commita `history.json` e o site.
+
+Robustez (passo 7): retry no SDK da Anthropic (`max_retries=4`) e no SMTP (3 tentativas, só falha passageira; login recusado
+não repete). `write --costs costs.json` soma o custo da execução por dia (120 dias, arquivo commitado pelo `daily`) e manda alerta
+por e-mail se o dia passar de `costs.daily_alert_brl` (R$ 1) ou se o mês (real ou projetado) passar de `costs.monthly_cap_brl`
+(R$ 30). O alerta de falha do `daily` diz a etapa que quebrou. `heartbeat.yml` (cron 11:23 UTC, 8h23 em Brasília): se o histórico
+não tem a edição de hoje e nenhuma `daily` está rodando, avisa por e-mail e dispara a `daily`; manual (`workflow_dispatch`)
+roda em modo teste (aviso marcado como teste, sem disparar). Falha da coleta de feeds individuais continua só em aviso.
 
 Para ler depois (07/12/2026): botão "Tenho interesse" em cada item e página `docs/salvos.html` (lista com filtro por eixo, lidos
 escondidos por padrão, remover com desfazer, exportar/importar JSON). Guarda uma cópia do item em `localStorage` (`tr-saved`, até
