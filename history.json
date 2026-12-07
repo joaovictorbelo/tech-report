@@ -8,11 +8,11 @@
  ],
  "items": [
   {
-   "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
+   "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
    "date": "2026-12-06"
   },
   {
-   "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
+   "url": "https://simonwillison.net/2026/Dec/6/datasette-apps",
    "date": "2026-12-06"
   },
   {
@@ -24,23 +24,11 @@
    "date": "2026-12-06"
   },
   {
-   "url": "https://www.databricks.com/blog/fair-and-adaptive-admission-control-multi-tenant-systems",
-   "date": "2026-12-06"
-  },
-  {
    "url": "https://towardsdatascience.com/why-softmax-classifiers-never-say-none-until-you-train-on-no-answer-cases",
    "date": "2026-12-06"
   },
   {
    "url": "https://www.infoq.com/news/2026/12/datadog-pg-proxy",
-   "date": "2026-12-06"
-  },
-  {
-   "url": "https://vercel.com/changelog/amazon-ergo-1-0-is-now-available-in-token-pass",
-   "date": "2026-12-06"
-  },
-  {
-   "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
    "date": "2026-12-06"
   },
   {
@@ -52,19 +40,15 @@
    "date": "2026-12-06"
   },
   {
-   "url": "https://hy.tencent.ai/research/hymath?langVersion=en",
-   "date": "2026-12-06"
-  },
-  {
    "url": "https://uxdesign.cc/a-forklift-to-pick-a-daisy-5e3664708204?source=rss----138adf9c44c---4",
    "date": "2026-12-06"
   },
   {
-   "url": "https://dev.to/znetlab/what-a-noc-engineer-actually-does-all-day-and-how-to-practise-it-4icg",
+   "url": "https://dev.to/emanoelcarvalho/de-digitador-a-orquestrador-como-usar-agentes-de-ia-sem-empobrecer-a-mente-1f1e",
    "date": "2026-12-06"
   },
   {
-   "url": "https://dev.to/hanzladev/how-i-would-learn-coding-in-2027-if-i-had-to-start-from-zero-3n1m",
+   "url": "https://dev.to/huckler/i-thought-chatgpt-had-replaced-me-two-years-later-i-signed-my-first-developer-contract-1jnb",
    "date": "2026-12-06"
   }
  ]
