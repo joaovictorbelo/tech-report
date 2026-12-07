@@ -74,6 +74,11 @@ no e-mail); sem `--site` ou se a geração falhar, o e-mail leva a edição comp
 (`mascot/wave-sprite.webp`, 49 quadros, gerado do vídeo do usuário), índice fixo, marcar lido e copiar link só em `localStorage`. Página com `noindex`.
 O workflow `daily` commita `history.json` e o site.
 
+Para ler depois (07/12/2026): botão "Tenho interesse" em cada item e página `docs/salvos.html` (lista com filtro por eixo, lidos
+escondidos por padrão, remover com desfazer, exportar/importar JSON). Guarda uma cópia do item em `localStorage` (`tr-saved`, até
+500), só no navegador: não sincroniza entre aparelhos. Sincronização real exigiria serviço externo (quebra "sem servidor"):
+fica para depois, combinar antes.
+
 Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
 
 ## Comandos
