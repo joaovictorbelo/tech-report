@@ -19,6 +19,11 @@ collect:
 delivery:
   channels: [email]
 
+# Site estático (GitHub Pages, pasta docs/). O e-mail manda um resumo curto com link para a edição completa.
+site:
+  base_url: https://joaovictorbelo.github.io/tech-report/
+  keep_days: 30 # edições mais antigas saem do arquivo
+
 telegram:
   greeting_image: docs/assets/mascot-pfp.png # enviada antes de cada leva diária
 

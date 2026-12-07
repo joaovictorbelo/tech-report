@@ -1,12 +1,13 @@
 # tech-report
 
-Resumo diário de tecnologia, IA, dados e carreira, enviado no Telegram às 7h (Brasília).
+Resumo diário de tecnologia, IA, dados e carreira, enviado por e-mail às 7h (Brasília), com a edição completa em uma página no GitHub Pages.
 
-Estado atual: **passo 4 do plano** (escrita). O cron diário coleta os feeds de `sources.yaml`
+Estado atual: **passo 6 do plano** (página web). O cron diário coleta os feeds de `sources.yaml`
 (janela de 48h, sem duplicatas, no máximo 5 itens por fonte), um LLM escolhe os melhores itens de
 cada eixo, outro lê o texto dos artigos e escreve "o que aconteceu" e "por que importa" em PT-BR,
 uma habilidade do dia de `skills.yaml` entra no fim (sem repetir, pelo `history.json`),
-e o resultado vai por e-mail (e, quando houver bot, pelo Telegram). Os próximos passos (habilidade do dia, Pages) vêm depois.
+o resultado vira uma página em `docs/` (edição do dia, arquivo por data, tema claro/escuro) e um e-mail curto
+com link (e, quando houver bot, o Telegram). Para ver a página: ative Settings → Pages → branch `main`, pasta `/docs`.
 
 Modelos, perfil do leitor e limites ficam em `config.yaml`.
 

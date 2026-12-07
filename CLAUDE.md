@@ -7,7 +7,7 @@ Plano completo: https://claude.ai/artifact/MdzphVB9fCByYsG7KdP6dS
 
 ## Decisões que não mudam sem combinar
 
-- Canal: Telegram. Resumo curto no chat e página completa no GitHub Pages (`docs/`).
+- Canal: e-mail hoje (Telegram pausado, código pronto). Resumo curto no canal e página completa no GitHub Pages (`docs/`).
 - Execução: GitHub Actions (cron 10:00 UTC) + API de LLM + bot. Sem servidor.
 - Leitura de 10 a 15 min, em PT-BR com links originais. Eixos: `ia`, `dados`, `dev`, `design`, `carreira` (design com 2 a 4 itens, em `ranking.axis_limits`).
 - Habilidade do dia: vem de `skills.yaml` + `history.json`, sem repetir. Não vem das notícias.
@@ -38,7 +38,7 @@ SSL; outras portas usam STARTTLS) e `EMAIL_FROM` (padrão = `SMTP_USER`).
 | 3. Ranking por LLM, 5 a 8 itens por eixo, saída JSON | feito e testado no Actions (~R$ 0,007 por execução); falta avaliar a qualidade da seleção |
 | 4. Resumo em PT-BR com "por que importa" e link | código e testes prontos (Sonnet lê o texto do artigo; link 404/410 é removido); escrita testada no Actions (~R$ 0,53 por execução); envio por e-mail testado no Actions, com mascote inline funcionando; falta o usuário avaliar qualidade e tamanho dos textos |
 | 5. Habilidade do dia (`skills.yaml`, `history.json`) | código e testes prontos (115 testes); falta o teste real no Actions e o usuário avaliar a lição |
-| 6. GitHub Pages + resumo curto no Telegram | pendente |
+| 6. GitHub Pages + e-mail curto com link | código e testes prontos (136 testes); falta ativar o Pages (Settings → Pages → branch `main`, pasta `/docs`) e o teste real no Actions; resumo curto no Telegram fica para quando houver bot |
 | 7. Robustez: retry, alerta, heartbeat, log de custo | pendente |
 | 8. Duas semanas de uso real e ajuste | pendente |
 
@@ -60,6 +60,16 @@ descartados. Falha na lição vira aviso, o resumo sai mesmo assim. `write --not
 `collect` remove candidatos enviados nos últimos 14 dias (os de hoje não contam). O workflow
 `daily` commita o `history.json` (permissão `contents: write`), o que também mantém o cron vivo.
 
+Site (passo 6): `site.py` gera `docs/index.html` (edição mais recente), `docs/edicoes/AAAA-MM-DD.html`,
+`docs/arquivo.html` e `docs/data/AAAA-MM-DD.json` (só título, link, fonte, data, texto escrito e habilidade; nunca
+texto de artigo, custo ou avisos; 30 dias, `site.keep_days`). Cada execução reconstrói todas as páginas. `write --site`
+gera o site antes de enviar e põe o link no e-mail, que vira curto (título + 1 frase por item, botão, habilidade inteira
+no e-mail); sem `--site` ou se a geração falhar, o e-mail leva a edição completa. `python -m tech_report site
+[--written out/written.json]` reconstrói sem LLM. URL em `site.base_url`. Design: Bricolage Grotesque + Literata
+(self-hosted em `docs/assets/fonts/`), tema claro/escuro seguindo o aparelho (botão alterna), robô piscando
+(`mascot/blink-sprite.png`), índice fixo, marcar lido e copiar link só em `localStorage`. Página com `noindex`.
+O workflow `daily` commita `history.json` e o site.
+
 Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
 
 ## Comandos
@@ -72,6 +82,7 @@ PYTHONPATH=src python -m tech_report rank             # lê out/candidates.json,
 PYTHONPATH=src python -m tech_report write [--notify] # lê out/ranked.json, grava out/written.json
 PYTHONPATH=src python -m tech_report write --history history.json --skills skills.yaml  # opções de histórico e habilidades
 PYTHONPATH=src python -m tech_report preview          # out/written.json -> out/email.html (sem enviar)
+PYTHONPATH=src python -m tech_report site --docs docs # reconstrói o site a partir de docs/data (--written inclui out/written.json)
 PYTHONPATH=src python -m tech_report check-sources    # testa cada feed
 ```
 

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .messages import AXIS_SHORT, AXIS_TITLES, format_date, relative_time
+from .site import item_id
 
 NAVY, AMBER, OFFWHITE = "#1B2A41", "#FFB703", "#F5F5F0"
 INK, MUTED = "#1F2937", "#6B7280"
@@ -51,6 +52,49 @@ def _item_html(number: int, item: dict, now: datetime) -> str:
     )
     return (
         f'<tr><td style="padding:18px 24px;border-top:1px solid #E5E7EB;font-family:{FONT};">' + "".join(parts) + "</td></tr>"
+    )
+
+
+def first_sentence(text: str, limit: int = 170) -> str:
+    """Primeira frase do texto, no máximo `limit` caracteres (corta em palavra e põe reticências)."""
+    text = " ".join(text.split())
+    end = next((i + 1 for i, ch in enumerate(text) if ch in ".!?" and (i + 1 == len(text) or text[i + 1] == " ")), len(text))
+    sentence = text[:end]
+    if len(sentence) <= limit:
+        return sentence
+    return sentence[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def _short_sentence(item: dict) -> str:
+    what, why = _written(item)
+    return first_sentence(what or why)
+
+
+def _item_short_html(item: dict, page_url: str) -> str:
+    link = html.escape(f"{page_url}#i-{item_id(item['url'])}", quote=True)
+    sentence = _short_sentence(item)
+    parts = [
+        f'<p style="margin:0 0 4px;font-size:16px;line-height:1.35;font-weight:700;">'
+        f'<a href="{link}" style="color:{NAVY};text-decoration:none;">{html.escape(item["title"])}</a></p>'
+    ]
+    if sentence:
+        parts.append(f'<p style="margin:0;font-size:14px;line-height:1.5;color:{INK};">{html.escape(sentence)}</p>')
+    return f'<tr><td style="padding:12px 24px;border-top:1px solid #E5E7EB;font-family:{FONT};">' + "".join(parts) + "</td></tr>"
+
+
+def _axis_short_html(axis: str, items: list[dict], page_url: str) -> str:
+    header = (
+        f'<tr><td style="padding:12px 24px;background:{NAVY};color:{OFFWHITE};font-family:{FONT};'
+        f'font-size:15px;font-weight:700;">{html.escape(AXIS_TITLES[axis])}</td></tr>'
+    )
+    return header + "".join(_item_short_html(item, page_url) for item in items)
+
+
+def _button_html(page_url: str, label: str) -> str:
+    return (
+        f'<tr><td align="center" style="padding:18px 24px;font-family:{FONT};">'
+        f'<a href="{html.escape(page_url, quote=True)}" style="display:inline-block;padding:14px 26px;border-radius:99px;'
+        f'background:{AMBER};color:{NAVY};font-size:16px;font-weight:700;text-decoration:none;">{html.escape(label)}</a></td></tr>'
     )
 
 
@@ -116,8 +160,14 @@ def _skill_text(skill: dict) -> list[str]:
 
 
 def render(
-    items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None = None, skill: dict | None = None
+    items_by_axis: dict[str, list[dict]],
+    now: datetime,
+    cost_brl: float | None = None,
+    skill: dict | None = None,
+    page_url: str | None = None,
 ) -> Rendered:
+    """E-mail do dia. Com `page_url`, vira o resumo curto (título + uma frase por item, botão para a página);
+    a habilidade do dia continua inteira. Sem `page_url`, é a edição completa no próprio e-mail."""
     counts = {axis: len(items) for axis, items in items_by_axis.items()}
     total = sum(counts.values())
     date = format_date(now)
@@ -125,8 +175,14 @@ def render(
     subject = f"Tech Report · {date} · {total} {noun}" if total else f"Tech Report · {date} · sem novidades"
     summary = f"{total} {noun} para hoje: {_counts_line(counts)}" if total else "Hoje não achei novidades que valham a leitura."
 
-    sections = "".join(_axis_html(axis, items, now) for axis, items in items_by_axis.items() if items)
-    sections += _skill_html(skill) if skill else ""
+    if page_url:
+        sections = _button_html(page_url, "Ler a edição completa")
+        sections += "".join(_axis_short_html(axis, items, page_url) for axis, items in items_by_axis.items() if items)
+        sections += _skill_html(skill) if skill else ""
+        sections += _button_html(page_url, "Ler a edição completa")
+    else:
+        sections = "".join(_axis_html(axis, items, now) for axis, items in items_by_axis.items() if items)
+        sections += _skill_html(skill) if skill else ""
     footer_cost = f" · custo do dia R$ {cost_brl:.2f}".replace(".", ",") if cost_brl is not None else ""
     document = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -147,10 +203,17 @@ Tech Report · resumo automático{footer_cost}. Os textos são gerados por IA a 
 </table></td></tr></table></body></html>"""
 
     lines = [f"Bom dia! {date}", summary, ""]
+    if page_url:
+        lines += [f"Edição completa: {page_url}", ""]
     for axis, items in items_by_axis.items():
         if not items:
             continue
         lines += [AXIS_TITLES[axis].upper(), ""]
+        if page_url:
+            for item in items:
+                lines += [f"- {item['title']}"] + ([f"  {_short_sentence(item)}"] if _short_sentence(item) else [])
+            lines.append("")
+            continue
         for number, item in enumerate(items, start=1):
             what, why = _written(item)
             lines += [f"{number}. {item['title']}", _meta(item, now)]
@@ -161,5 +224,7 @@ Tech Report · resumo automático{footer_cost}. Os textos são gerados por IA a 
             lines += [item["url"], ""]
     if skill:
         lines += _skill_text(skill)
+    if page_url:
+        lines += [f"Edição completa: {page_url}", ""]
     lines.append("Tech Report · resumo automático gerado por IA; confira os links.")
     return Rendered(subject=subject, html=document, text="\n".join(lines))

@@ -54,7 +54,7 @@ class WriteWithSkillTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(data["skill"]["id"], "prompt-basics")  # primeira habilidade da primeira área
         self.assertEqual(data["skill"]["steps"], ["Passo 1", "Passo 2"])
-        self.assertEqual(email.call_args.args[-1]["id"], "prompt-basics")
+        self.assertEqual(email.call_args.args[4]["id"], "prompt-basics")
         self.assertEqual([s["id"] for s in saved["skills"]], ["prompt-basics"])
         self.assertEqual({i["url"] for i in saved["items"]}, {"https://a.example/ok", "https://a.example/gone"})
         self.assertEqual(data["cost"]["output_tokens"], 600)  # 300 dos itens + 300 da lição
@@ -133,3 +133,26 @@ class CollectDedupeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WriteWithSiteTest(unittest.TestCase):
+    def test_site_flag_builds_pages_and_links_the_email(self):
+        with tempfile.TemporaryDirectory() as folder:
+            docs = Path(folder) / "docs"
+            code, data, saved, email = run_write(folder, RoutingLLM(), extra=("--site", "--docs", str(docs)))
+            index = (docs / "index.html").read_text(encoding="utf-8")
+            data_files = [p.name for p in (docs / "data").glob("*.json")]
+            stored = json.loads(next((docs / "data").glob("*.json")).read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(len(data_files), 1)
+        page_url = email.call_args.args[5]
+        self.assertTrue(page_url.startswith("https://") and page_url.endswith(f"/edicoes/{data_files[0][:-5]}.html"))
+        self.assertIn("Bom dia", index)
+        self.assertNotIn("content", json.dumps(stored))  # texto de artigo nunca vai para o repositório público
+        self.assertNotIn("cost", stored)
+
+    def test_without_site_flag_email_has_no_link(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, _, _, email = run_write(folder, RoutingLLM())
+        self.assertEqual(code, 0)
+        self.assertIsNone(email.call_args.args[5])

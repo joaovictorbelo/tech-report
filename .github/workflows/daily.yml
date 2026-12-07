@@ -39,16 +39,16 @@ jobs:
       - name: Escolher os melhores itens
         run: python -m tech_report rank
       - name: Escrever os itens e enviar (delivery.channels)
-        run: python -m tech_report write --notify
-      - name: Salvar histórico
+        run: python -m tech_report write --site --notify
+      - name: Salvar histórico e site
         run: |
           git config user.name "tech-report-bot"
           git config user.email "tech-report-bot@users.noreply.github.com"
-          git add history.json
+          git add history.json docs/index.html docs/arquivo.html docs/data docs/edicoes
           if git diff --cached --quiet; then
-            echo "Histórico sem mudanças."
+            echo "Sem mudanças."
           else
-            git commit -m "Histórico de $(date -u +%F)"
+            git commit -m "Edição de $(date -u +%F)"
             git pull --rebase origin main
             git push origin HEAD:main
           fi

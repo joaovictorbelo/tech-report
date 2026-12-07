@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import article, collector, email_template, history, lesson, mailer, messages, ranker, skills, telegram, writer
+from . import article, collector, email_template, history, lesson, mailer, messages, ranker, site, skills, telegram, writer
 from .config import ConfigError, load_config
 from .llm import AnthropicLLM, LLMError, Usage
 from .skills import SkillsError
@@ -183,23 +183,34 @@ def _notify_telegram(config, items_by_axis: dict[str, list[dict]], now: datetime
 
 
 def _notify_email(
-    config, items_by_axis: dict[str, list[dict]], now: datetime, cost_brl: float | None, skill: dict | None = None
+    config,
+    items_by_axis: dict[str, list[dict]],
+    now: datetime,
+    cost_brl: float | None,
+    skill: dict | None = None,
+    page_url: str | None = None,
 ) -> None:
     settings = mailer.settings_from_env()
-    rendered = email_template.render(items_by_axis, now, cost_brl, skill)
+    rendered = email_template.render(items_by_axis, now, cost_brl, skill, page_url)
     image = Path(__file__).resolve().parents[2] / config.greeting_image
     message = mailer.build_message(settings, rendered.subject, rendered.text, rendered.html, (email_template.MASCOT_CID, image))
     mailer.send(message, settings)
     print(f"E-mail enviado: {rendered.subject}")
 
 
-def _notify(config, items_by_axis: dict[str, list[dict]], cost_brl: float | None = None, skill: dict | None = None) -> int:
+def _notify(
+    config,
+    items_by_axis: dict[str, list[dict]],
+    cost_brl: float | None = None,
+    skill: dict | None = None,
+    page_url: str | None = None,
+) -> int:
     """Entrega pelos canais do config. Devolve quantos canais entregaram."""
     now = datetime.now(timezone.utc)
     return _run_channels(
         config.channels,
         {
-            "email": lambda: _notify_email(config, items_by_axis, now, cost_brl, skill),
+            "email": lambda: _notify_email(config, items_by_axis, now, cost_brl, skill, page_url),
             "telegram": lambda: _notify_telegram(config, items_by_axis, now, skill),
         },
     )
@@ -314,13 +325,34 @@ def write(args: argparse.Namespace) -> int:
     print(f"Habilidade do dia: {skill['name']}" if skill else "Habilidade do dia: nenhuma")
     for warning in warnings + result.warnings + skill_warnings:
         print(f"AVISO {warning}")
+    page_url = None
+    if args.site:
+        try:
+            edition = site.public_edition(out, now)
+            pages = site.build_site(args.docs, edition, config.site_keep_days)
+            page_url = site.edition_url(config.site_url, edition["date"])
+            print(f"Site atualizado: {len(pages)} páginas em {args.docs}/ ({page_url})")
+        except OSError as error:
+            print(f"AVISO site não gerado, o e-mail leva a edição completa: {error}")
     if args.notify:
-        if not _notify(config, result.items, out["cost"]["total_brl"], skill):
+        if not _notify(config, result.items, out["cost"]["total_brl"], skill, page_url):
             print("Erro: nenhum canal entregou o resumo")
             return 1
         urls = [item["url"] for items in result.items.values() for item in items]
         history.save(args.history, history.record(past, now, urls, skill["id"] if skill else None), now)
         print(f"Histórico atualizado: {args.history}")
+    return 0
+
+
+def build_site_command(args: argparse.Namespace) -> int:
+    """Reconstrói o site a partir de docs/data/ (e, com --written, inclui a edição desse arquivo)."""
+    config = load_config(args.config)
+    edition = None
+    if args.written:
+        written = json.loads(Path(args.written).read_text(encoding="utf-8"))
+        edition = site.public_edition(written, datetime.now(timezone.utc))
+    pages = site.build_site(args.docs, edition, config.site_keep_days)
+    print(f"Site: {len(pages)} páginas em {args.docs}/")
     return 0
 
 
@@ -376,6 +408,8 @@ def build_parser() -> argparse.ArgumentParser:
     write_parser.add_argument("--out", default="out/written.json")
     write_parser.add_argument("--skills", default="skills.yaml")
     write_parser.add_argument("--history", default="history.json")
+    write_parser.add_argument("--docs", default="docs")
+    write_parser.add_argument("--site", action="store_true", help="gera a página da edição em docs/ e põe o link no e-mail")
     write_parser.add_argument("--notify", action="store_true", help="envia o resumo pelos canais de delivery.channels")
     write_parser.set_defaults(run=write)
 
@@ -388,6 +422,12 @@ def build_parser() -> argparse.ArgumentParser:
     preview_parser.add_argument("--out", default="out/email.html")
     preview_parser.add_argument("--image", default="../docs/assets/mascot-pfp.png", help="caminho da imagem na prévia")
     preview_parser.set_defaults(run=preview)
+
+    site_parser = commands.add_parser("site")
+    site_parser.add_argument("--config", default="config.yaml")
+    site_parser.add_argument("--docs", default="docs")
+    site_parser.add_argument("--written", default=None, help="inclui a edição de um written.json, como out/written.json")
+    site_parser.set_defaults(run=build_site_command)
 
     check_parser = commands.add_parser("check-sources")
     check_parser.add_argument("--sources", default="sources.yaml")
