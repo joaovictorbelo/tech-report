@@ -45,16 +45,11 @@ a{color:inherit}
 .theme svg{width:20px;height:20px}
 
 /* robô */
-.bot{position:absolute;right:6px;top:-34px;width:115px;aspect-ratio:244/243;background:url(mascot/blink-sprite.png) 0 0/400% 100% no-repeat;filter:drop-shadow(1.5px 0 0 var(--on-screen)) drop-shadow(-1.5px 0 0 var(--on-screen)) drop-shadow(0 1.5px 0 var(--on-screen)) drop-shadow(0 -1.5px 0 var(--on-screen));animation:blink 6s steps(1,end) infinite}
-/* sprite de 4 quadros (aberto, meio, fechado, antena torta): com background-size 400%, o quadro k fica em k*100/3 % */
-@keyframes blink{
-  0%,45%{background-position:0 0}
-  46%,48%{background-position:100% 0}          /* antena balança */
-  49%,93%{background-position:0 0}
-  94%{background-position:33.333% 0}
-  95.5%{background-position:66.667% 0}
-  97%{background-position:33.333% 0}
-  98%,100%{background-position:0 0}
+.bot{position:absolute;right:6px;top:-34px;width:115px;aspect-ratio:208/196;background:url(mascot/wave-sprite.webp) 100% 0/4900% 100% no-repeat;filter:drop-shadow(1.5px 0 0 var(--on-screen)) drop-shadow(-1.5px 0 0 var(--on-screen)) drop-shadow(0 1.5px 0 var(--on-screen)) drop-shadow(0 -1.5px 0 var(--on-screen));animation:wave 7s infinite}
+/* sprite de 49 quadros (20 fps, 2,45 s) em uma linha: o quadro k fica em k/48 da largura. Parado, mostra o último quadro (olhos abertos). */
+@keyframes wave{
+  0%{background-position:0 0;animation-timing-function:steps(48,end)}
+  35%,100%{background-position:100% 0}
 }
 .pose{display:block;margin:0 auto}
 
@@ -100,7 +95,7 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .skill ol,.skill ul{margin:10px 0 0;padding-left:22px}
 .skill li{margin-top:8px;font-size:16px}
 .skill a{text-decoration-color:var(--amber);text-underline-offset:4px}
-.skill .bot{top:22px;right:16px;width:84px;background-image:url(mascot/reading.png);background-size:contain;animation:none;filter:none}
+.skill .bot{top:22px;right:16px;width:84px;background:url(mascot/reading.png) center/contain no-repeat;aspect-ratio:204/202;animation:none;filter:none}
 .done-btn{display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#ffffff1a;color:inherit;font:600 14px var(--ui);cursor:pointer}
 .done-btn[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 

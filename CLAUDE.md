@@ -66,8 +66,8 @@ texto de artigo, custo ou avisos; 30 dias, `site.keep_days`). Cada execução re
 gera o site antes de enviar e põe o link no e-mail, que vira curto (título + 1 frase por item, botão, habilidade inteira
 no e-mail); sem `--site` ou se a geração falhar, o e-mail leva a edição completa. `python -m tech_report site
 [--written out/written.json]` reconstrói sem LLM. URL em `site.base_url`. Design: Bricolage Grotesque + Literata
-(self-hosted em `docs/assets/fonts/`), tema claro/escuro seguindo o aparelho (botão alterna), robô piscando
-(`mascot/blink-sprite.png`), índice fixo, marcar lido e copiar link só em `localStorage`. Página com `noindex`.
+(self-hosted em `docs/assets/fonts/`), tema claro/escuro seguindo o aparelho (botão alterna), robô acenando e piscando
+(`mascot/wave-sprite.webp`, 49 quadros, gerado do vídeo do usuário), índice fixo, marcar lido e copiar link só em `localStorage`. Página com `noindex`.
 O workflow `daily` commita `history.json` e o site.
 
 Teste de SMTP e layout sem custo de LLM: *Actions → test-email* (`python -m tech_report test-email`).
