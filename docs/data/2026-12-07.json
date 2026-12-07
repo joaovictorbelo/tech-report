@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-07",
+  "generated_at": "2026-12-07T11:01:39.755953+00:00",
+  "items": {
+    "ia": [
+      {
+        "title": "LLM UI Smells & How to Avoid Them",
+        "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/",
+        "source": "Simon Willison",
+        "published": "2026-12-07T05:33:18+00:00",
+        "what": "Simon Willison comentou uma coleção de \"LLM UI smells\" reunida por Taylor Finley em um Gist: sinais típicos de interfaces geradas por LLMs como o Claude. Entre os exemplos estão os \"eyebrows\" monoespaçados em caixa alta no topo de seções, vazamento de contexto no texto (como \"All files processed locally in your browser\" em ferramentas com input de arquivo), cards com borda colorida curva no topo (\"fingernail\" cards) e copy de marketing performática, que parece landing page de startup insegura. O Gist foi feito para ser colado em um agente que roda uma auditoria. Willison testou em um projeto próprio e ele apontou um problema que ele ainda não tinha eliminado.",
+        "why": "Se você usa LLMs para desenhar interfaces, o Gist serve como checklist para revisar o resultado e evitar um visual genérico de IA. Também mostra uma técnica prática: usar um agente para auditar o próprio código de UI com uma lista de padrões ruins.",
+        "reason": "Fonte primária de Simon Willison com padrões concretos de UI gerada por LLM e como evitá-los, direto ao ponto de design de produto com IA."
+      },
+      {
+        "title": "datasette-llm 0.2a0",
+        "url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+        "source": "Simon Willison",
+        "published": "2026-12-05T23:12:52+00:00",
+        "what": "Foi lançada a versão 0.2a0 do datasette-llm, plugin que o Datasette Agent sempre instala como dependência e que por sua vez traz a biblioteca LLM. A novidade é o sub-comando datasette llm, que dá acesso a todos os comandos padrão do LLM, por exemplo para configurar uma API key com datasette llm keys set openai. Antes era preciso usar o LLM diretamente, mas quem instalava o Datasette via Homebrew ou uv tool install datasette e depois o plugin não tinha o LLM no $PATH.",
+        "why": "Se você usa Datasette com recursos de IA, a configuração de chaves de API fica mais simples e não exige instalar o LLM à parte. É um exemplo de como ajustar a ergonomia de CLI e de instalação em ferramentas com agentes.",
+        "reason": "Mostra um padrão prático de integração de LLM em ferramentas: o novo subcomando datasette llm reaproveita os comandos do pacote LLM, útil para quem constrói com agentes e dados."
+      }
+    ],
+    "dados": [
+      {
+        "title": "A Practitioner's Guide to 6 Enterprise AI Architecture Patterns",
+        "url": "https://towardsdatascience.com/a-practitioners-guide-to-6-enterprise-ai-architecture-patterns/",
+        "source": "Towards Data Science",
+        "published": "2026-12-06T13:00:00+00:00",
+        "what": "O Towards Data Science publicou um guia prático com 6 padrões de arquitetura de IA corporativa, voltado a times de plataforma que querem ir além de POCs. Segundo o resumo, os exemplos incluem failover com LiteLLM, catálogos de ferramentas via MCP e regras OPA Rego, usados para manter agentes portáveis e auditáveis. O texto completo não estava disponível, então não há detalhes sobre os seis padrões.",
+        "why": "Se você leva agentes de LLM para produção, portabilidade entre provedores e auditoria são requisitos reais. Vale buscar o artigo original e conferir como LiteLLM, MCP e OPA se encaixam na sua plataforma.",
+        "reason": "Padrões de arquitetura de IA empresarial (failover com LiteLLM, catálogo de ferramentas MCP, regras OPA Rego) são diretamente aplicáveis para mover agentes de POC para produção de forma portátil e auditável."
+      },
+      {
+        "title": "Why Robust PCA Needs More Than Covariance: A 0.25° Error Flips the Line",
+        "url": "https://towardsdatascience.com/why-robust-pca-needs-more-than-covariance-a-025-error-flips-the-line/",
+        "source": "Towards Data Science",
+        "published": "2026-12-05T13:00:00+00:00",
+        "what": "Um artigo do Towards Data Science usa um paper de 2026 no arXiv sobre PCA com infinity-Wasserstein para discutir robust PCA. Com dois lotes de dados de sensores, mostra que a distância absoluta média, e não só a variância, define o pior caso do ajuste. O título indica que um erro de 0,25° pode inverter a linha ajustada. O texto completo não estava disponível, então os detalhes do método não foram verificados.",
+        "why": "Quem usa PCA em dados com ruído ou outliers aprende que olhar só a covariância pode enganar. É um bom ponto de partida para revisar premissas de robustez em pipelines de redução de dimensionalidade.",
+        "reason": "Explica com base em paper arXiv de 2026 por que PCA robusto precisa de mais que covariância, com exemplo numérico concreto e aplicável a análise de dados de sensores."
+      },
+      {
+        "title": "Data Engineering Weekly #299",
+        "url": "https://www.dataengineeringweekly.com/p/data-engineering-weekly-299",
+        "source": "Data Engineering Weekly",
+        "published": "2026-12-07T04:31:01+00:00",
+        "what": "A edição #299 da Data Engineering Weekly comenta o re:Invent da AWS: o Aurora ganhou branching e o Athena passou a usar DuckDB como engine. Entre os links, a Databricks descreve o AutoLiquid, por trás do CLUSTER BY AUTO, que iguala ou supera chaves manuais em mais de 95% das tabelas. A Datadog cortou a latência em 90% e obteve 2,5x de throughput por core com Distributed DataFusion. Um autor chegou a 98,8% de acurácia em agentes de warehouse sem ontologias extras.",
+        "why": "Mostra tendências concretas: branching para agentes, engines composáveis (DataFusion, DuckDB) e a ideia de que modelos de dados bem documentados importam mais que LLMs maiores. Vale ler os casos de layout e semantic layer.",
+        "reason": "Newsletter semanal de engenharia de dados que cobre o eixo de Dados e ML e ajuda a acompanhar o mercado e as ferramentas do setor."
+      },
+      {
+        "title": "12 Python Libraries You Need to Try by Year End",
+        "url": "https://www.kdnuggets.com/12-python-libraries-you-need-to-try-by-year-end",
+        "source": "KDnuggets",
+        "published": "2026-12-05T13:00:00+00:00",
+        "what": "O KDnuggets listou 12 bibliotecas Python para experimentar até o fim do ano, em dados, agentes de IA e ferramentas de desenvolvimento. Na parte de dados aparecem Polars (49,9 milhões de downloads no PyPI no mês, contra 546,9 milhões do pandas), DuckDB 2.0 (LTS lançado em 21 de outubro, com o protocolo Quack para atuar como servidor), Narwhals e marimo. Cada item traz métricas datadas e exemplos testados em Python 3.12. O texto estava truncado, então só os quatro primeiros itens foram vistos.",
+        "why": "Para quem trabalha com dados, é um mapa do que mudou: Polars para queries lazy, DuckDB para SQL embutido e Narwhals para código compatível com pandas e Polars. Atenção às breaking changes na migração do DuckDB 1.4 para 2.0 antes de mexer em produção.",
+        "reason": "Lista de bibliotecas Python recentes em dados, agentes de IA e ferramental de desenvolvimento, útil para conhecer novas ferramentas, embora seja um formato mais genérico."
+      }
+    ],
+    "dev": [
+      {
+        "title": "AWS Relaunches Amplify as a Full-Stack Platform with Postgres and Agent-Driven Deploys",
+        "url": "https://www.infoq.com/news/2026/12/aws-amplify-relaunch-postgres/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-07T07:51:00+00:00",
+        "what": "A AWS relançou o Amplify (chamado de Gen 3 no guia) como um serviço único com hosting web, PostgreSQL gerenciado, autenticação e uma Data API compatível com PostgREST, tudo em planos mensais fixos. Saem AppSync e DynamoDB; entram PostgreSQL, Better Auth e PostgREST. Há backend por branch do Git, backend local em Docker ou Finch e rollback para qualquer um dos últimos 50 deploys. Os planos são Basic (grátis, 25 apps), Pro (US$ 20) e Pro Plus (US$ 45). Por padrão, o serviço pausa o recurso ao estourar o limite, em vez de cobrar excedente. Críticos apontam lock-in no SDK e no amplify.jsonc, falta de migração documentada desde Gen 1 e Gen 2, e certificações ligadas a um plano Enterprise ainda não lançado.",
+        "why": "Mostra uma alternativa ao Supabase dentro da AWS, com Postgres padrão, row-level security e acesso via Drizzle e Prisma, o que reduz parte do risco. Vale avaliar o modelo de pausa no limite e o lock-in antes de levar para produção.",
+        "reason": "Relançamento do Amplify como plataforma full-stack com Postgres gerenciado, autenticação e Data API, com bancos por branch e deploys dirigidos por agentes: aplicável diretamente a quem constrói apps web hoje."
+      },
+      {
+        "title": "Google Releases A2UI 1.0 with Bidirectional Function Calls for Agent-Driven Interfaces",
+        "url": "https://www.infoq.com/news/2026/12/google-a2ui-1/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-07T06:39:00+00:00",
+        "what": "O Google lançou a versão 1.0 do A2UI, protocolo aberto para que agentes de IA respondam com interfaces interativas, como formulários e gráficos, em vez de texto. A novidade principal são chamadas de função bidirecionais (callRendererFunction e callAgentFunction), além de catálogos de componentes mistos e acessibilidade no protocolo. Há renderers para React, Angular, Lit, Flutter e SwiftUI, e SDKs em Python, TypeScript e Dart. Cada função declara quem pode chamá-la, e ações sensíveis exigem gesto real do usuário. Críticos citam riscos de segurança e de impersonação de UI, e uma issue aberta aponta que o SDK Python não tem helpers para as novas chamadas.",
+        "why": "Se você constrói interfaces para agentes, o A2UI é uma opção de generative UI baseada em JSON, sem código executável trafegando. Quem está no 0.9.1 deve ler o guia de migração, pois há mudanças como o prefixo @ e o novo MIME type.",
+        "reason": "A versão 1.0 do A2UI define um protocolo aberto para agentes devolverem interfaces interativas, com chamadas de função bidirecionais e acessibilidade embutida: relevante para quem integra LLMs/agentes com UI."
+      }
+    ],
+    "carreira": [
+      {
+        "title": "FDE Job Postings in India Grew 19x: What a Forward Deployed Engineer Course Has to Teach in 2027",
+        "url": "https://dev.to/vibilan_r_413a1692ac31b45/fde-job-postings-in-india-grew-19x-what-a-forward-deployed-engineer-course-has-to-teach-in-2027-1h85",
+        "source": "DEV Community (career)",
+        "published": "2026-12-07T10:20:41+00:00",
+        "what": "Segundo a Indeed India, as vagas de forward deployed engineer (FDE) na Índia cresceram quase 19x entre junho de 2025 e junho de 2026. Apenas 1% dos engenheiros indianos ocupa hoje um cargo dedicado de FDE, e 88% das empresas esperam demanda maior até 2030 (relatório Scaler–CMR). A AWS criou uma organização de FDE de US$ 1 bilhão, e Infosys, Cognizant e LTIMindtree planejam 6.000, 5.000 e 1.000 engenheiros, respectivamente. O texto lista seis áreas de um curso: base de software, LLM e RAG avançado, agentes (LangGraph, CrewAI, MCP), cloud e LLMOps, segurança e engenharia de soluções para clientes. Sobre salário, os dados divergem: uma vaga em Bengaluru oferece ₹20–80 LPA, enquanto o Glassdoor mostra média de ₹11,8 LPA.",
+        "why": "O FDE combina código, IA aplicada e contato com o cliente, e a lista de seis áreas serve como roteiro de estudo. O salário depende de quanto do trabalho de produção você consegue assumir. Vale mostrar projetos que cheguem a produção e a entrega ao cliente.",
+        "reason": "Dados sobre a alta de vagas de Forward Deployed Engineer na Índia e as habilidades que o mercado pede, útil para avaliar rumo de carreira em IA aplicada."
+      },
+      {
+        "title": "An AI agent created 20 issues in our workspace. Then I had to decide what it should never touch.",
+        "url": "https://dev.to/mukuvi/an-ai-agent-created-20-issues-in-our-workspace-then-i-had-to-decide-what-it-should-never-touch-4o6e",
+        "source": "DEV Community (career)",
+        "published": "2026-12-07T10:03:30+00:00",
+        "what": "O autor, cofundador da Teclaws e engenheiro de infraestrutura na FinoQ (Quênia), conectou um coding agent ao Linear via MCP para organizar um backlog. O agente criou 20 issues reais em áreas como infraestrutura, CI/CD, segurança e finanças. Antes, o autor definiu regras: o agente podia ler o workspace e criar issues, mas não podia escrever código, alterar repositórios, fazer deploy nem apagar dados. Também deveria inspecionar o que já existia, para evitar duplicatas. Ele argumenta que gerar algo não prova que está correto e que o papel do engenheiro fica mais pesado, porque há mais coisas para julgar.",
+        "why": "O caso dá um modelo prático para usar agentes com segurança: começar com permissões mínimas e escopo explícito. Também reforça que entender o sistema e saber verificar o resultado continua sendo o diferencial profissional em um mercado cheio de código gerado por IA.",
+        "reason": "Relato de primeira mão sobre definir limites de permissão para um agente de IA que criou issues em um workspace, com lição prática de governança para quem constrói agentes."
+      }
+    ]
+  },
+  "skill": {
+    "id": "sql-windows",
+    "area": "dados",
+    "name": "SQL com funções de janela",
+    "level": "intermediário",
+    "links": [],
+    "what": "Funções de janela (window functions) calculam um valor para cada linha olhando para um conjunto de linhas relacionadas, sem colapsar o resultado como o GROUP BY faz. Com OVER (PARTITION BY ... ORDER BY ...) você define os grupos e a ordem. ROW_NUMBER numera linhas para ranking, LAG acessa o valor da linha anterior e SUM(...) OVER com ORDER BY gera somas acumuladas.",
+    "why": "Em dados e ML, muito do trabalho é montar features de séries temporais, deduplicar registros e rankear itens por usuário, e as funções de janela fazem isso em uma única query, sem self-joins nem loops em Python. Elas também aparecem com frequência em entrevistas técnicas e em análises de produto.",
+    "steps": [
+      "Abra um ambiente SQL gratuito e local: o SQLite (versão 3.25 ou superior, que já suporta window functions) pelo terminal ou o módulo sqlite3 do Python. Crie a tabela vendas(cliente, data, valor) e insira umas 10 a 15 linhas de exemplo, com 2 ou 3 clientes e datas diferentes.",
+      "Ranking: escreva SELECT cliente, data, valor, ROW_NUMBER() OVER (PARTITION BY cliente ORDER BY data DESC) AS rn FROM vendas. Depois envolva a query em uma subquery ou CTE e filtre rn = 1 para obter a compra mais recente de cada cliente.",
+      "Variação entre linhas: use LAG(valor) OVER (PARTITION BY cliente ORDER BY data) para trazer o valor da compra anterior e calcule a diferença valor - LAG(valor) OVER (...) em outra coluna. Observe o NULL na primeira compra de cada cliente e trate-o com COALESCE.",
+      "Soma acumulada: adicione SUM(valor) OVER (PARTITION BY cliente ORDER BY data) AS total_acumulado. Compare o resultado com e sem PARTITION BY para ver o efeito da partição.",
+      "Desafio extra: troque ROW_NUMBER por RANK e DENSE_RANK inserindo um empate de valor de propósito, e anote em uma linha de comentário a diferença de comportamento entre os três."
+    ],
+    "check": "Se você quer apenas a compra mais recente de cada cliente, por que não dá para filtrar ROW_NUMBER() = 1 diretamente no WHERE da mesma query, e como resolver isso?"
+  }
+}

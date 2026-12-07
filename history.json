@@ -4,6 +4,10 @@
   {
    "id": "prompt-basics",
    "date": "2026-12-06"
+  },
+  {
+   "id": "sql-windows",
+   "date": "2026-12-07"
   }
  ],
  "items": [
@@ -50,6 +54,46 @@
   {
    "url": "https://dev.to/huckler/i-thought-chatgpt-had-replaced-me-two-years-later-i-signed-my-first-developer-contract-1jnb",
    "date": "2026-12-06"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://towardsdatascience.com/a-practitioners-guide-to-6-enterprise-ai-architecture-patterns",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://towardsdatascience.com/why-robust-pca-needs-more-than-covariance-a-025-error-flips-the-line",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://www.dataengineeringweekly.com/p/data-engineering-weekly-299",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://www.kdnuggets.com/12-python-libraries-you-need-to-try-by-year-end",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/aws-amplify-relaunch-postgres",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/google-a2ui-1",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://dev.to/vibilan_r_413a1692ac31b45/fde-job-postings-in-india-grew-19x-what-a-forward-deployed-engineer-course-has-to-teach-in-2027-1h85",
+   "date": "2026-12-07"
+  },
+  {
+   "url": "https://dev.to/mukuvi/an-ai-agent-created-20-issues-in-our-workspace-then-i-had-to-decide-what-it-should-never-touch-4o6e",
+   "date": "2026-12-07"
   }
  ]
 }
