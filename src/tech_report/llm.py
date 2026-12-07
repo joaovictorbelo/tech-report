@@ -32,7 +32,7 @@ class AnthropicLLM:
         if not key:
             raise LLMError("Variável de ambiente ausente: ANTHROPIC_API_KEY")
         self._anthropic = anthropic
-        self._client = anthropic.Anthropic(api_key=key)
+        self._client = anthropic.Anthropic(api_key=key, max_retries=4)  # 429, 5xx e falhas de rede, com espera crescente
 
     def structured(
         self, model: str, system: str, user: str, tool_name: str, schema: dict, max_tokens: int = 2000

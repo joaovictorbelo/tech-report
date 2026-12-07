@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import article, collector, email_template, history, lesson, mailer, messages, ranker, site, skills, telegram, writer
+from . import article, collector, costs, email_template, history, lesson, mailer, messages, ranker, site, skills, telegram, writer
 from .config import ConfigError, load_config
 from .llm import AnthropicLLM, LLMError, Usage
 from .skills import SkillsError
@@ -71,18 +71,54 @@ def _run_channels(channels: tuple[str, ...], senders: dict) -> int:
     return delivered
 
 
-def alert(args: argparse.Namespace) -> int:
+STEP_NAMES = {"OUTCOME_COLLECT": "coleta", "OUTCOME_RANK": "ranking", "OUTCOME_WRITE": "escrita e envio"}
+
+
+def _run_link() -> str:
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
-    text = f"Tech Report: a rotina de hoje falhou.\n{server}/{repo}/actions/runs/{run_id}"
+    return f"{server}/{repo}/actions/runs/{run_id}"
+
+
+def _failed_steps(env: dict | None = None) -> list[str]:
+    env = os.environ if env is None else env
+    return [name for key, name in STEP_NAMES.items() if env.get(key) == "failure"]
+
+
+def _send_alert(subject: str, text: str) -> int:
+    """Manda o alerta pelos canais configurados; falha só se nenhum entregou."""
 
     def by_email() -> None:
         settings = mailer.settings_from_env()
-        mailer.send(mailer.build_message(settings, "Tech Report: a rotina de hoje falhou", text), settings)
+        mailer.send(mailer.build_message(settings, subject, text), settings)
 
-    delivered = _run_channels(_channels_for_alert(), {"email": by_email, "telegram": lambda: _send(text)})
-    return 0 if delivered else 1
+    return _run_channels(_channels_for_alert(), {"email": by_email, "telegram": lambda: _send(text)})
+
+
+def alert(args: argparse.Namespace) -> int:
+    if args.text:
+        subject, text = args.subject or "Tech Report: aviso", args.text
+    else:
+        failed = _failed_steps()
+        where = f" na etapa: {', '.join(failed)}" if failed else ""
+        subject = "Tech Report: a rotina de hoje falhou"
+        text = f"Tech Report: a rotina de hoje falhou{where}.\n{_run_link()}"
+    return 0 if _send_alert(subject, text) else 1
+
+
+def _record_cost(config, path: str, now: datetime, brl: float) -> None:
+    """Soma o custo da execução em costs.json e avisa se passar dos limites. Nunca derruba a rotina."""
+    try:
+        day = history.today(now)
+        data = costs.record(costs.load(path), day, brl)
+        costs.save(path, data, day)
+        found = costs.warnings(data, day, config.daily_alert_brl, config.monthly_cap_brl)
+        print(f"Custo de hoje R$ {costs.day_total(data, day):.3f}; mês R$ {costs.month_total(data, day):.2f}")
+        if found:
+            _send_alert("Tech Report: alerta de custo", "\n".join(found) + f"\n{_run_link()}")
+    except (OSError, ValueError) as error:
+        print(f"AVISO log de custo falhou: {error}")
 
 
 def discover_chat_id(args: argparse.Namespace) -> int:
@@ -325,6 +361,8 @@ def write(args: argparse.Namespace) -> int:
     print(f"Habilidade do dia: {skill['name']}" if skill else "Habilidade do dia: nenhuma")
     for warning in warnings + result.warnings + skill_warnings:
         print(f"AVISO {warning}")
+    if args.costs:
+        _record_cost(config, args.costs, now, out["cost"]["total_brl"])
     page_url = None
     if args.site:
         try:
@@ -399,7 +437,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tech_report", description=__doc__)
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("hello").set_defaults(run=hello)
-    commands.add_parser("alert").set_defaults(run=alert)
+    alert_parser = commands.add_parser("alert")
+    alert_parser.add_argument("--subject", default=None)
+    alert_parser.add_argument("--text", default=None, help="mensagem própria; sem ela, avisa que a rotina falhou e em qual etapa")
+    alert_parser.set_defaults(run=alert)
     commands.add_parser("discover-chat-id").set_defaults(run=discover_chat_id)
 
     collect_parser = commands.add_parser("collect")
@@ -425,6 +466,7 @@ def build_parser() -> argparse.ArgumentParser:
     write_parser.add_argument("--skills", default="skills.yaml")
     write_parser.add_argument("--history", default="history.json")
     write_parser.add_argument("--docs", default="docs")
+    write_parser.add_argument("--costs", default=None, help="soma o custo da execução neste arquivo (ex.: costs.json) e alerta se passar dos limites")
     write_parser.add_argument("--site", action="store_true", help="gera a página da edição em docs/ e põe o link no e-mail")
     write_parser.add_argument("--notify", action="store_true", help="envia o resumo pelos canais de delivery.channels")
     write_parser.set_defaults(run=write)

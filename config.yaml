@@ -40,6 +40,8 @@ ranking:
 
 costs:
   usd_brl: 6.0
+  daily_alert_brl: 1.0 # alerta por e-mail se o gasto do dia passar disso
+  monthly_cap_brl: 30.0 # teto do mês; alerta também se a projeção passar
   # USD por milhão de tokens. Valores de referência de fontes secundárias (dez/2026):
   # confirmar nas páginas oficiais de preços.
   prices_per_million_tokens:

@@ -1,0 +1,64 @@
+name: heartbeat
+
+# Confere, depois do horário da edição, se ela saiu. Se não saiu e a daily não está rodando, avisa e dispara a daily.
+on:
+  schedule:
+    - cron: "23 11 * * *" # 11:23 UTC = 8h23 em Brasília
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Teste: manda o aviso marcado como teste, mas não dispara a daily"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write # para disparar a daily
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      FORCE_MISSING: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: A edição de hoje saiu?
+        id: guard
+        run: python -m tech_report already-sent
+      - name: Edição ausente
+        if: steps.guard.outputs.sent != 'true' || env.FORCE_MISSING == 'true'
+        run: |
+          running=$(( $(gh run list --workflow daily.yml --status in_progress --json databaseId --jq length) + $(gh run list --workflow daily.yml --status queued --json databaseId --jq length) ))
+          if [ "$running" -gt 0 ] && [ "$FORCE_MISSING" != "true" ]; then
+            echo "A daily está em andamento: nada a fazer."
+            exit 0
+          fi
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/daily.yml"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "TESTE: a edição estaria ausente. Dispararia a daily e mandaria o aviso."
+            python -m tech_report alert --subject "Tech Report: teste do heartbeat" --text "Teste: o aviso de edição ausente chega por aqui. Nenhuma daily foi disparada. $link"
+            exit 0
+          fi
+          gh workflow run daily.yml --ref "$GITHUB_REF_NAME"
+          python -m tech_report alert --subject "Tech Report: a edição de hoje atrasou" --text "A edição das 7h não saiu. Disparei a rotina de novo agora; se não chegar em alguns minutos, veja $link"

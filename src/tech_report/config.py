@@ -29,6 +29,8 @@ class Config:
     axis_limits: dict[str, tuple[int, int]] = field(default_factory=dict)
     site_url: str = "https://joaovictorbelo.github.io/tech-report/"
     site_keep_days: int = 30
+    daily_alert_brl: float = 1.0
+    monthly_cap_brl: float = 30.0
 
     def limits(self, axis: str) -> tuple[int, int]:
         """(mínimo, máximo) de itens do eixo: o limite próprio do eixo, se houver, ou o padrão."""
@@ -106,6 +108,12 @@ def load_config(path: str | Path = "config.yaml") -> Config:
     usd_brl = costs.get("usd_brl", 6.0)
     if isinstance(usd_brl, bool) or not isinstance(usd_brl, (int, float)) or usd_brl <= 0:
         raise ConfigError("costs.usd_brl precisa ser um número maior que zero")
+    limits = {}
+    for key, default in (("daily_alert_brl", 1.0), ("monthly_cap_brl", 30.0)):
+        value = costs.get(key, default)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            raise ConfigError(f"costs.{key} precisa ser um número maior que zero")
+        limits[key] = float(value)
     config = Config(
         profile=_text(data.get("profile"), "profile"),
         ranking_model=_text(models.get("ranking"), "models.ranking"),
@@ -124,6 +132,8 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         axis_limits=_axis_limits(ranking.get("axis_limits") or {}),
         site_url=_site_url(site.get("base_url", "https://joaovictorbelo.github.io/tech-report/")),
         site_keep_days=_positive_int(site.get("keep_days", 30), "site.keep_days"),
+        daily_alert_brl=limits["daily_alert_brl"],
+        monthly_cap_brl=limits["monthly_cap_brl"],
     )
     if config.min_items > config.max_items:
         raise ConfigError("ranking.min_items não pode ser maior que ranking.max_items")

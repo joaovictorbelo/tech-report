@@ -42,20 +42,23 @@ jobs:
         if: github.event_name == 'schedule'
         run: python -m tech_report already-sent
       - name: Coletar candidatos
+        id: collect
         if: steps.guard.outputs.sent != 'true'
         run: python -m tech_report collect
       - name: Escolher os melhores itens
+        id: rank
         if: steps.guard.outputs.sent != 'true'
         run: python -m tech_report rank
       - name: Escrever os itens e enviar (delivery.channels)
+        id: write
         if: steps.guard.outputs.sent != 'true'
-        run: python -m tech_report write --site --notify
+        run: python -m tech_report write --site --notify --costs costs.json
       - name: Salvar histórico e site
         if: steps.guard.outputs.sent != 'true'
         run: |
           git config user.name "tech-report-bot"
           git config user.email "tech-report-bot@users.noreply.github.com"
-          git add history.json docs/index.html docs/arquivo.html docs/salvos.html docs/data docs/edicoes
+          git add history.json costs.json docs/index.html docs/arquivo.html docs/salvos.html docs/data docs/edicoes
           if git diff --cached --quiet; then
             echo "Sem mudanças."
           else
@@ -65,4 +68,8 @@ jobs:
           fi
       - name: Avisar falha
         if: failure()
+        env:
+          OUTCOME_COLLECT: ${{ steps.collect.outcome }}
+          OUTCOME_RANK: ${{ steps.rank.outcome }}
+          OUTCOME_WRITE: ${{ steps.write.outcome }}
         run: python -m tech_report alert

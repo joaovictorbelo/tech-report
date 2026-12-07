@@ -4,6 +4,7 @@ import mimetypes
 import os
 import smtplib
 import ssl
+import time
 from dataclasses import dataclass
 from email.message import EmailMessage
 from pathlib import Path
@@ -11,7 +12,7 @@ from typing import Callable, Mapping
 
 
 class MailError(RuntimeError):
-    pass
+    transient = False  # True quando vale tentar de novo (rede, resposta temporária do servidor)
 
 
 @dataclass(frozen=True)
@@ -66,9 +67,38 @@ def build_message(
     return message
 
 
+ATTEMPTS = 3
+RETRY_DELAY = 5.0
+
+
+def _transient(error: Exception) -> bool:
+    """Falhas que valem uma nova tentativa: rede, queda de conexão, resposta temporária (4xx) do servidor."""
+    if isinstance(error, (smtplib.SMTPAuthenticationError, smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused)):
+        return False
+    if isinstance(error, smtplib.SMTPResponseException):
+        return 400 <= error.smtp_code < 500
+    return isinstance(error, (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError, OSError))
+
+
 def send(
-    message: EmailMessage, settings: Settings, smtp_ssl: Callable | None = None, smtp: Callable | None = None
+    message: EmailMessage,
+    settings: Settings,
+    smtp_ssl: Callable | None = None,
+    smtp: Callable | None = None,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> None:
+    """Envia o e-mail, tentando de novo (até ATTEMPTS vezes) só quando a falha parece passageira."""
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return _send_once(message, settings, smtp_ssl, smtp)
+        except MailError as error:
+            if attempt == ATTEMPTS or not error.transient:
+                raise
+            print(f"AVISO e-mail: tentativa {attempt} falhou ({error}); tentando de novo")
+            sleep(RETRY_DELAY * attempt)
+
+
+def _send_once(message: EmailMessage, settings: Settings, smtp_ssl: Callable | None, smtp: Callable | None) -> None:
     smtp_ssl, smtp = smtp_ssl or smtplib.SMTP_SSL, smtp or smtplib.SMTP
     context = ssl.create_default_context()
     try:
@@ -84,4 +114,6 @@ def send(
     except smtplib.SMTPAuthenticationError:
         raise MailError("envio de e-mail falhou: login recusado pelo servidor SMTP") from None
     except (smtplib.SMTPException, OSError) as error:
-        raise MailError(f"envio de e-mail falhou: {type(error).__name__}") from None
+        failure = MailError(f"envio de e-mail falhou: {type(error).__name__}")
+        failure.transient = _transient(error)
+        raise failure from None
