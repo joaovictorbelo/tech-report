@@ -8,6 +8,10 @@
   {
    "id": "sql-windows",
    "date": "2026-12-07"
+  },
+  {
+   "id": "http-caching",
+   "date": "2026-12-08"
   }
  ],
  "items": [
@@ -94,6 +98,78 @@
   {
    "url": "https://dev.to/mukuvi/an-ai-agent-created-20-issues-in-our-workspace-then-i-had-to-decide-what-it-should-never-touch-4o6e",
    "date": "2026-12-07"
+  },
+  {
+   "url": "https://huggingface.co/blog/harness-adapters-for-all",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/7/transcribe-2",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/7/datasette-llm-2",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.kdnuggets.com/automating-schema-evolution-adding-dropping-and-renaming-columns-without-breaking-pipelines",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://towardsdatascience.com/pip-vs-poetry-vs-uv-tested-uv-wins-cached-installs-at-689-seconds",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.databricks.com/blog/accelerating-vector-search-lakehouse-vector-optimization",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.databricks.com/blog/ltap-action-lakebase-postgres-now-supports-real-time-analytics-live-operational-data",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://towardsdatascience.com/graph-memory-for-coding-agents-explained-with-a-claude-code-plugin",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://vercel.com/changelog/workflow-sdk-adds-durable-rate-limits",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/chrome-154-iframe",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/jep-546-jdk-28",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://uxdesign.cc/the-human-centered-approach-designers-bring-to-ai-evals-bb92a2244265?source=rss----138adf9c44c---4",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://www.nngroup.com/training/march",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://animaapp.com/blog/design-to-code/clone-website",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/08/the-real-economics-of-ai-inference",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/07/ai-won-t-replace-project-managers-but-it-is-reshaping-how-work-gets-done",
+   "date": "2026-12-08"
+  },
+  {
+   "url": "https://dev.to/skillmint/gta-6s-npcs-feel-alive-and-theres-no-generative-ai-behind-them-heres-what-that-teaches-us-21c6",
+   "date": "2026-12-08"
   }
  ]
 }
