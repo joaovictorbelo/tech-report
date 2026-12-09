@@ -12,6 +12,10 @@
   {
    "id": "http-caching",
    "date": "2026-12-08"
+  },
+  {
+   "id": "nielsen-heuristics",
+   "date": "2026-12-09"
   }
  ],
  "items": [
@@ -170,6 +174,102 @@
   {
    "url": "https://dev.to/skillmint/gta-6s-npcs-feel-alive-and-theres-no-generative-ai-behind-them-heres-what-that-teaches-us-21c6",
    "date": "2026-12-08"
+  },
+  {
+   "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://huggingface.co/blog/recall-eval",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/perplexity-builds-and-secures-codex",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/9/datasette",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/8/earshot",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://openai.com/index/vulnerability-response-with-ai",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.databricks.com/blog/how-we-cut-our-coding-agent-costs-50-production-unity-gateway-smart-router",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://towardsdatascience.com/federated-learning-for-generative-ai-explained",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://towardsdatascience.com/build-a-7-grade-shadow-rating-model-with-ordinal-logistic-regression",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.databricks.com/blog/spark-now-best-engine-batch-and-real-time-processing",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.kdnuggets.com/running-a-sandboxed-coding-agent-a-practical-guide",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.kdnuggets.com/5-useful-python-scripts-to-automate-your-llm-tool-calling-workflow",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/uber-agent-skills",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://blog.bytebytego.com/p/how-spotify-used-portal-to-reduce",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/paypal-mcp-gateway-tool",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://smashingmagazine.com/2026/12/how-make-design-system-documentation-ai-ready",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://www.figma.com/blog/inside-a-figma-pms-ai-toolkit",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://smashingmagazine.com/2026/12/maturing-design-systems-pre-release",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://newsletter.pragmaticengineer.com/p/building-a-bare-metal-cloud-provider",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/07/why-git-blame-is-not-enough-to-trace-a-production-bug",
+   "date": "2026-12-09"
+  },
+  {
+   "url": "https://dev.to/mridudixit15/ai-can-write-code-now-so-what-exactly-is-left-for-developers-39pg",
+   "date": "2026-12-09"
   }
  ]
 }
