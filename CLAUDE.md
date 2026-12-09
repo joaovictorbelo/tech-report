@@ -81,6 +81,11 @@ por e-mail se o dia passar de `costs.daily_alert_brl` (R$ 1) ou se o mês (real 
 não tem a edição de hoje e nenhuma `daily` está rodando, avisa por e-mail e dispara a `daily`; manual (`workflow_dispatch`)
 roda em modo teste (aviso marcado como teste, sem disparar). Falha da coleta de feeds individuais continua só em aviso.
 
+Disparador externo (09/12/2026): os crons do GitHub atrasaram até 12h (08/12) ou não rodaram (09/12). O horário confiável vem de
+um cron externo (cron-job.org, 06:45 em Brasília) que chama `POST /repos/joaovictorbelo/tech-report/actions/workflows/daily.yml/dispatches`
+com `{"ref":"main","inputs":{"skip_if_sent":"true"}}`, usando token fine-grained só com Actions (leitura e escrita) neste repositório,
+guardado só no serviço externo. `skip_if_sent` aplica a trava `Já enviado hoje?`, então os crons do GitHub ficam de reserva sem duplicar.
+
 Para ler depois (07/12/2026): botão "Tenho interesse" em cada item e página `docs/salvos.html` (lista com filtro por eixo, lidos
 escondidos por padrão, remover com desfazer, exportar/importar JSON). Guarda uma cópia do item em `localStorage` (`tr-saved`, até
 500), só no navegador: não sincroniza entre aparelhos. Sincronização real exigiria serviço externo (quebra "sem servidor"):

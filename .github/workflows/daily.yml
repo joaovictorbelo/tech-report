@@ -6,7 +6,12 @@ on:
   schedule:
     - cron: "47 9 * * *" # 09:47 UTC = 6h47 em Brasília
     - cron: "37 10 * * *" # 10:37 UTC = 7h37 em Brasília (reserva)
-  workflow_dispatch: # execução manual sempre envia
+  workflow_dispatch: # execução manual sempre envia, salvo skip_if_sent=true (usado pelo disparador externo)
+    inputs:
+      skip_if_sent:
+        description: "Pular se a edição de hoje já saiu"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # para commitar o history.json
@@ -39,7 +44,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Já enviado hoje?
         id: guard
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.skip_if_sent
         run: python -m tech_report already-sent
       - name: Coletar candidatos
         id: collect
