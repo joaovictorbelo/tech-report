@@ -16,6 +16,10 @@
   {
    "id": "nielsen-heuristics",
    "date": "2026-12-09"
+  },
+  {
+   "id": "star-stories",
+   "date": "2026-12-10"
   }
  ],
  "items": [
@@ -270,6 +274,94 @@
   {
    "url": "https://dev.to/mridudixit15/ai-can-write-code-now-so-what-exactly-is-left-for-developers-39pg",
    "date": "2026-12-09"
+  },
+  {
+   "url": "https://openai.com/index/violence-interventions-in-chatgpt",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/10/claude-model-4",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/9/running-local-llms",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://huggingface.co/blog/qvac/transcribepsy2",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.databricks.com/blog/running-real-time-analytics-directly-postgres-storage",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.databricks.com/blog/rows-and-columns-one-lake-choosing-between-lakebase-postgres-and-lakehouse",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.dataengineeringweekly.com/p/the-unforgiving-consumer-what-actually",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://towardsdatascience.com/ai-agent-harness-failures-8-silent-bugs-and-the-code-that-fixed-them",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.kdnuggets.com/getting-started-with-the-gemini-4-carbon-api-a-practical-python-tutorial",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/cloudflare-search-for-agents",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://vercel.com/changelog/vercel-board-now-supports-mcp-events",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/huggingface-container-repos",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://vercel.com/changelog/add-vercel-ci-as-a-deployment-check",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.fortiguard.com/psirt/FG-IR-26-290",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://blog.bytebytego.com/p/how-can-a-small-llm-outsmart-a-bigger",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://www.figma.com/blog/how-leaders-are-approaching-ai-adoption-that-endures",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://uxdesign.cc/temp-love-why-de-slopping-comes-too-late-20179c9fbcdc?source=rss----138adf9c44c---4",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://uxdesign.cc/ai-slop-has-an-author-d4b12d6cf058?source=rss----138adf9c44c---4",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://dev.to/abhi964644/a-portfolio-with-ten-entries-and-no-reasoning-reads-as-a-list-965",
+   "date": "2026-12-10"
+  },
+  {
+   "url": "https://dev.to/wolfof420street/what-i-learned-from-studying-machine-learning-as-a-senior-mobile-systems-engineer-36a6",
+   "date": "2026-12-10"
   }
  ]
 }
