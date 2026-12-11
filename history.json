@@ -20,6 +20,10 @@
   {
    "id": "star-stories",
    "date": "2026-12-10"
+  },
+  {
+   "id": "structured-output",
+   "date": "2026-12-11"
   }
  ],
  "items": [
@@ -362,6 +366,82 @@
   {
    "url": "https://dev.to/wolfof420street/what-i-learned-from-studying-machine-learning-as-a-senior-mobile-systems-engineer-36a6",
    "date": "2026-12-10"
+  },
+  {
+   "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.databricks.com/blog/genie-code-cli-generally-available-local-coding-agent-data-and-ai",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.databricks.com/blog/surface-and-govern-cloud-secrets-unity-catalog",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.kdnuggets.com/benchmarking-small-local-llms-for-text-classification-with-scikit-ollama",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.kdnuggets.com/5-science-projects-you-can-run-with-ai-agents",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/anthropic-agent-harnesses",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/preact-11-stable",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://vercel.com/changelog/github-sha-256-repositories-are-now-supported-on-vercel",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://uxdesign.cc/design-meet-the-lawyers-e4884ae1619b?source=rss----138adf9c44c---4",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://uxdesign.cc/everybody-is-a-sh-t-designer-why-design-is-being-overlooked-f3cdee2e279b?source=rss----138adf9c44c---4",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://newsletter.pragmaticengineer.com/p/the-pulse-anthropic-and-microsoft",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://dev.to/layoffatlas/oregon-layoffs-december-2026-warn-numbers-explained-2201",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/10/no-dumb-questions-local-ai",
+   "date": "2026-12-11"
+  },
+  {
+   "url": "https://dev.to/haipeng_notes/i-stopped-rehearsing-my-conference-talk-by-feel-and-started-reading-it-back-like-a-pull-request-dn2",
+   "date": "2026-12-11"
   }
  ]
 }

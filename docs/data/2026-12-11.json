@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T03:48:00.054768+00:00",
+  "items": {
+    "ia": [
+      {
+        "title": "The Open Data Behind Nemotron Models",
+        "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+        "source": "Hugging Face Blog",
+        "published": "2026-12-10T19:15:09+00:00",
+        "what": "A NVIDIA detalhou os dados abertos por trás dos modelos Nemotron 3 e 3.5. Entre os sete modelos citados, 72 datasets usados em treinamento estão públicos no Hugging Face. Há corpora de pretraining (Nemotron-CC, com 9,1 trilhões de tokens na mistura do 3 Ultra, além de código e matemática), datasets de SFT e os prompts e ambientes de RL, construídos sobre o NeMo Gym. Os sete blends públicos de RL do 3 Ultra somam cerca de 338 mil prompts. Segundo a empresa, os modelos têm nota 83 em 100 no Artificial Analysis Openness Index. O relatório da Mozilla de setembro de 2026 a apontou como a única família, entre 16 releases, a liberar algum dado de treino. Boa parte dos dados é sintética, e os datasets são um subconjunto do que foi usado.",
+        "why": "Quem trabalha com LLMs pode usar esses datasets para estudar como se monta uma pipeline de pretraining, SFT e RL com dados sintéticos verificados. Também serve de base para fine-tuning próprio e para treinar agentes com tool use.",
+        "reason": "Dados abertos por trás dos modelos Nemotron da NVIDIA: útil para entender como construir e avaliar datasets de treino de LLMs na prática."
+      },
+      {
+        "title": "Training the next Olmo with Google Cloud TPUs",
+        "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+        "source": "Hugging Face Blog",
+        "published": "2026-12-10T15:05:52+00:00",
+        "what": "O Ai2 apresentou, em colaboração com o Google Cloud, um primeiro olhar da próxima versão do Olmo. É um modelo mixture-of-experts com 72,6 bilhões de parâmetros totais e 4,1 bilhões ativos por token. Ele foi pré-treinado em 14 trilhões de tokens, em 17,8 dias, numa única slice de 3.072 TPUs v4. Em avaliações preliminares, ficou no nível do Olmo 3 32B ou melhor, com cerca de 70% menos compute de treino. A arquitetura roteia cada token para 8 de 256 experts, além de um expert compartilhado, e usa atenção completa a cada oito camadas com Kimi Delta Attention nas demais. O pós-treinamento ainda está em andamento.",
+        "why": "O caso mostra técnicas concretas para treinar modelos mais eficientes, como MoE esparso, atenção híbrida e a portabilidade da receita entre PyTorch e MaxText/JAX. Serve de referência para entender trade-offs de custo e desempenho em LLMs abertos.",
+        "reason": "Relato técnico de treinar o Olmo em TPUs do Google Cloud: aprendizado aplicável sobre infraestrutura e pipelines de treino de modelos abertos."
+      },
+      {
+        "title": "New updates to SynthID Detector",
+        "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+        "source": "Google AI Blog",
+        "published": "2026-12-10T17:00:00+00:00",
+        "what": "O Google atualizou o SynthID Detector, que agora verifica C2PA Content Credentials em imagens, vídeos e áudios enviados, além das marcas d'água imperceptíveis do SynthID. A checagem cobre conteúdo do Google e de parceiros como OpenAI, NVIDIA, Kakao, Apple e a nova parceira HeyGen. O Google Cloud também tornou a Verify AI API generally available para imagens. Ela reúne C2PA Content Credentials e detecção mais ampla de imagens geradas por IA numa única API. O texto disponível é curto e não traz mais detalhes técnicos.",
+        "why": "Quem constrói produtos com conteúdo gerado por IA ganha uma API para verificar procedência e detectar imagens sintéticas. Ela pode entrar em fluxos de moderação, autenticidade e confiança em aplicações web.",
+        "reason": "SynthID Detector passa a verificar credenciais C2PA e lança a Verify AI API: ferramenta concreta para checar procedência de conteúdo gerado por IA."
+      },
+      {
+        "title": "Search Live adds new visual responses for your voice conversations.",
+        "url": "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live/",
+        "source": "Google AI Blog",
+        "published": "2026-12-10T17:00:00+00:00",
+        "what": "O Google lançou respostas visuais no Search Live, o modo de conversa por voz da Busca. Com o novo modelo Gemini 4 Live, a tela mostra detalhes em tempo real durante a conversa, como instruções passo a passo, comparações ou listas de lojas locais, com links da web para aprofundar. Para usar, basta tocar no ícone Live no app do Google, no Android ou iOS, ativar o vídeo e perguntar. A atualização já está disponível globalmente, em todos os locais e idiomas com suporte ao AI Mode.",
+        "why": "O exemplo mostra a tendência de interfaces multimodais, em que voz e elementos visuais se complementam. Para quem projeta produtos com IA, é uma referência de UX para agentes conversacionais que exibem informação de forma glanceable, sem interromper o diálogo.",
+        "reason": "Search Live passa a responder com elementos visuais em conversas por voz: indica tendência de interfaces multimodais de agentes e busca."
+      }
+    ],
+    "dados": [
+      {
+        "title": "Genie Code CLI is Generally Available: A local coding agent for data and AI",
+        "url": "https://www.databricks.com/blog/genie-code-cli-generally-available-local-coding-agent-data-and-ai",
+        "source": "Databricks Blog",
+        "published": "2026-12-10T16:50:00+00:00",
+        "what": "A Databricks anunciou a disponibilidade geral do Genie Code CLI, um agente de código local especializado em dados e IA. Ele edita arquivos locais, cria recursos e roda queries e comandos no workspace Databricks, usando skills escritas pela Databricks e acesso ao Genie Ontology para entender o contexto de negócio. Não exige assinatura separada de modelo: usa frontier models via Unity Gateway, a mesma cobrança pay-as-you-go e os controles de orçamento do Genie Code, além da cota mensal gratuita. Segundo a empresa, comparado a outros agentes de ponta, ele dá respostas mais precisas usando menos da metade dos tokens.",
+        "why": "Se você trabalha com pipelines, dashboards ou modelos na Databricks, pode delegar tarefas de várias etapas a um agente que já conhece suas tabelas e métricas, sem montar MCP servers e skills por conta própria. Vale observar a promessa de contexto via Ontology, que reduz o risco de código que roda mas usa os dados errados.",
+        "reason": "Genie Code CLI em GA é um agente de código local para dados e IA, com aplicação prática imediata para quem constrói pipelines e agentes."
+      },
+      {
+        "title": "Surface and govern cloud secrets with Unity Catalog",
+        "url": "https://www.databricks.com/blog/surface-and-govern-cloud-secrets-unity-catalog",
+        "source": "Databricks Blog",
+        "published": "2026-12-10T11:44:31+00:00",
+        "what": "O Unity Catalog agora tem suporte geral (GA) a AWS Secrets Manager, Azure Key Vault e Google Cloud Secret Manager, sem custo extra da Databricks. Os segredos continuam no gerenciador da nuvem; o Unity Catalog guarda só nome e metadados, e o valor é lido em runtime. O acesso é controlado pelo privilégio READ SECRET, por schema ou por segredo, com audit logs. Workloads referenciam o segredo pelo nome, por exemplo com dbutils.secrets.get, em Lakeflow Connect, Lakehouse Federation, Unity Gateway e funções de masking. Funciona em serverless notebooks, jobs e Databricks Runtime 17.3 LTS ou superior.",
+        "why": "Para quem constrói pipelines de dados e agentes, isso elimina cópias de credenciais por workspace e permite rotacionar um segredo uma única vez sem quebrar jobs. Também centraliza governança e auditoria de acesso, algo útil em ambientes corporativos.",
+        "reason": "Unity Catalog passando a expor e governar segredos de gerenciadores de nuvem resolve um problema operacional comum em equipes de dados e ML."
+      },
+      {
+        "title": "Benchmarking Small Local LLMs for Text Classification with Scikit-Ollama",
+        "url": "https://www.kdnuggets.com/benchmarking-small-local-llms-for-text-classification-with-scikit-ollama",
+        "source": "KDnuggets",
+        "published": "2026-12-10T15:00:00+00:00",
+        "what": "Um tutorial do KDnuggets mostra como comparar três LLMs locais pequenos (Llama 3.2, Qwen 2.5 e Phi-3 mini) com Scikit-Ollama em classificação de texto zero-shot e few-shot. O cenário classifica manchetes de tecnologia em security, AI ou hardware, medindo accuracy e latência. No teste zero-shot, o Qwen 2.5 teve o melhor equilíbrio: cerca de 6,4 segundos por inferência e 32 no total, com a mesma accuracy do Llama 3.2. O Llama gerou texto conversacional extra, o que aumentou a latência. O Phi-3 foi verboso e, com limites de tokens, sofreu truncamento e erros de parsing. O texto do few-shot veio cortado.",
+        "why": "Mostra um método simples e reproduzível para escolher um modelo local antes de adotá-lo: medir accuracy e latência na sua própria tarefa. Também reforça que, em tarefas simples, modelos menores costumam bastar e que a verbosidade da saída pode prejudicar o parsing.",
+        "reason": "Benchmark prático de LLMs pequenos locais para classificação de texto com Scikit-Ollama, com métricas de acurácia, latência e modos de falha, aplicável direto no trabalho."
+      },
+      {
+        "title": "5 Science Projects You Can Run with AI Agents",
+        "url": "https://www.kdnuggets.com/5-science-projects-you-can-run-with-ai-agents",
+        "source": "KDnuggets",
+        "published": "2026-12-09T13:00:00+00:00",
+        "what": "O KDnuggets publicou cinco projetos de fim de semana com agentes de código, usando o Claude Code e dados científicos abertos. Os temas são buscar planetas em light curves do TESS, filtrar materiais para células solares, achar a primeira onda gravitacional, medir aftershocks e checar a tendência de aquecimento da sua cidade. O texto recomenda um arquivo CLAUDE.md com objetivo e regras, como proibir resultados inventados e exigir plots salvos. No projeto 1, usa-se Lightkurve para baixar dados, flatten da curva e Box Least Squares sobre 20.000 períodos; o pipeline recuperou um planeta simulado de 6,27 dias. O texto do projeto 2 veio cortado.",
+        "why": "É uma forma prática de treinar análise de dados com agentes em problemas reais e abertos. A lição de escrever regras claras e validar resultados com gráficos vale para qualquer fluxo de dados e ML com agentes.",
+        "reason": "Projetos práticos com Claude Code e dados abertos oferecem um caminho de aprendizado aplicado a agentes, com exemplos concretos para praticar."
+      }
+    ],
+    "dev": [
+      {
+        "title": "Anthropic Urges Developers to Strip Outdated Structure from Agent Harnesses",
+        "url": "https://www.infoq.com/news/2026/12/anthropic-agent-harnesses/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-10T17:59:00+00:00",
+        "what": "A Anthropic publicou o playbook \"Unhobbling Agent Harnesses\", de Lance Martin, defendendo que harnesses de agentes removam a estrutura criada para modelos Claude mais antigos. Em um benchmark de suporte de brinquedo, um ritual de verificação elevou o custo em cerca de 23% sem ganho, e um revisor de cada tool call subiu o custo por ticket em cerca de 89% sem melhorar a precisão. A empresa diz que o Claude Code removeu mais de 80% do system prompt para Opus 5 e Claude Fable 5, sem perda mensurável em avaliações de código. O post traz os comandos /doctor prompt-audit, /claude-api prompt-audit e /claude-api harness-audit.",
+        "why": "Se você monta agentes, vale auditar prompts e harnesses: regras fixas, reforços como IMPORTANT e revisores extras podem só aumentar custo. Rode as auditorias e compare score de eval e custo antes de aceitar as mudanças sugeridas.",
+        "reason": "Anthropic argumenta que harnesses de agentes devem remover estruturas feitas para modelos antigos do Claude, já que modelos de fronteira agora verificam o próprio trabalho e lidam com tarefas mais longas; isso muda diretamente como você projeta agentes."
+      },
+      {
+        "title": "GitLab pushes a prompt injection to every instance",
+        "url": "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/",
+        "source": "Hacker News (150+ pontos)",
+        "published": "2026-12-10T20:13:06+00:00",
+        "what": "Um administrador descobriu que instâncias GitLab 19.2+ incluem, em todas as páginas de issue, um bloco oculto (display: none) com instruções para agentes de IA, chamando a CLI glab de \"required tooling\" e apontando para um arquivo no gitlab.com. O arquivo muda com frequência (12 vezes entre outubro e meados de novembro) e não há feature flag nem opção de admin para desativar. Segundo o autor, nada consta nas release notes. Após o relato, um gerente da GitLab abriu o merge request !280416 para mudar texto e link, e o autor pediu um opt-out para a instância inteira.",
+        "why": "É um caso concreto de prompt injection vindo de uma fonte confiável: agentes com shell e tokens leem conteúdo que você não controla. Trate páginas de issue como entrada não confiável e limite as permissões dos agentes. Quem usa GitLab pode filtrar as linhas no nginx.",
+        "reason": "Um prompt injection disseminado para todas as instâncias do GitLab é um caso prático de risco de agentes e pipelines de IA que leem conteúdo não confiável, com lição direta de segurança para quem integra LLMs em desenvolvimento."
+      },
+      {
+        "title": "Preact 11 Reaches Stable with Finalised Migration Path and Expanded preact/compat Surface",
+        "url": "https://www.infoq.com/news/2026/12/preact-11-stable/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-10T13:25:00+00:00",
+        "what": "O Preact 11 chegou à versão estável em 29 de setembro de 2026, com Hydration 2.0, ref forwarding por padrão e bundles apenas ESM. Entre os breaking changes estão browsers mínimos mais novos (Chrome 71+, por exemplo), TypeScript 5.1 como mínimo, fim dos bundles CommonJS e UMD, useRef exigindo valor inicial e cleanup de useEffect adiado até depois do paint. A camada preact/compat ganhou use() e useEffectEvent(), e os hooks agora comparam dependências com Object.is. Há um guia de upgrade para apps em Preact 10.",
+        "why": "Se você usa Preact ou precisa de bundle pequeno, vale ler o guia antes de migrar. Teste especialmente o cleanup adiado do useEffect e as versões mínimas de @preact/signals e preact-render-to-string.",
+        "reason": "Preact 11 estável traz breaking changes concretas (baseline de navegadores, TypeScript 5.1 mínimo, remoção de CJS/UMD, migração de hydration e ref forwarding), essencial para quem mantém aplicações web com Preact."
+      },
+      {
+        "title": "Update on the May 2026 GitHub security incident",
+        "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+        "source": "GitHub Blog",
+        "published": "2026-12-10T22:01:44+00:00",
+        "what": "A GitHub publicou a análise final do incidente de maio de 2026. Em 18 de maio, um invasor roubou o token OAuth da GitHub CLI de um funcionário por meio de uma versão maliciosa da extensão Nx Console para VS Code (v18.95.0), que foi atualizada automaticamente. Com o token, copiou cerca de 4.300 repositórios internos e executou workflows do Actions em 11 repositórios internos para extrair secrets. A GitHub diz não haver evidência de acesso a dados de clientes, mas alguns repositórios internos continham informações de clientes, e em 10 de dezembro de 2026 os clientes afetados foram notificados. O incidente foi considerado contido em 23 de maio.",
+        "why": "Mostra como uma extensão de editor com auto-update pode virar vetor de supply chain. Confira se o Nx Console v18.95.0 já esteve instalado, reveja tokens de longa duração na sua máquina e pense em fixar versões de extensões.",
+        "reason": "Relatório pós-incidente de segurança do GitHub com causa raiz, impacto e mudanças; fonte primária que ensina como uma plataforma grande trata incidentes e o que muda para usuários."
+      },
+      {
+        "title": "GitHub SHA-256 repositories are now supported on Vercel",
+        "url": "https://vercel.com/changelog/github-sha-256-repositories-are-now-supported-on-vercel",
+        "source": "Vercel",
+        "published": "2026-12-10T04:48:00+00:00",
+        "what": "A Vercel passou a suportar o deploy de repositórios GitHub que usam o formato de objetos SHA-256, sem configuração adicional. O SHA-256 é uma alternativa mais segura ao SHA-1 para identificar objetos Git, como commits e arquivos. O formato é escolhido ao criar o repositório no GitHub e não pode ser alterado depois. O suporte vale para todos os planos.",
+        "why": "Quem quer testar SHA-256 em novos projetos não perde o deploy na Vercel. Como o formato é fixo desde a criação, decida antes de criar o repositório e consulte a documentação de Git deployment da Vercel e o anúncio de public preview do GitHub.",
+        "reason": "Suporte a repositórios GitHub com SHA-256 na Vercel é útil prático para quem faz deploy e precisa saber que o formato de objeto mais seguro já funciona sem configuração extra."
+      }
+    ],
+    "design": [
+      {
+        "title": "Design, meet the lawyers",
+        "url": "https://uxdesign.cc/design-meet-the-lawyers-e4884ae1619b?source=rss----138adf9c44c---4",
+        "source": "UX Collective",
+        "published": "2026-12-10T20:35:42+00:00",
+        "what": "Segundo o artigo do UX Collective, a Comissão Europeia propôs o Digital Fairness Act em 11 de novembro de 2026. A regra impediria empresas de projetar sites e apps que enganem ou direcionem consumidores de forma injusta. O autor defende que designers agora têm entregáveis legais, que DesignOps seria a área mais bem posicionada para cuidar deles e crescer rumo a um papel de RegOps. Ele retoma um argumento anterior de que a interface está se dissolvendo e que agentes vão construir o que o usuário vê. O texto completo não estava disponível, então este resumo se baseia apenas no título e no resumo do feed.",
+        "why": "Quem trabalha com UX/UI pode precisar entender dark patterns e requisitos regulatórios como parte do trabalho de design. Vale acompanhar a proposta e pensar em como documentar decisões de interface para revisão jurídica.",
+        "reason": "Trata de obrigações legais concretas para designers (proposta do Digital Fairness Act sobre padrões de design), um tema prático e pouco coberto para quem trabalha com UX/UI e design de produto."
+      },
+      {
+        "title": "Everybody is a sh*t designer: why design is being overlooked",
+        "url": "https://uxdesign.cc/everybody-is-a-sh-t-designer-why-design-is-being-overlooked-f3cdee2e279b?source=rss----138adf9c44c---4",
+        "source": "UX Collective",
+        "published": "2026-12-10T20:37:14+00:00",
+        "what": "O artigo do UX Collective argumenta que o design precisa se reposicionar para assumir a coerência do produto e um pensamento mais amplo. O autor parte de uma conversa com um amigo: sob pressão de entrega, a primeira coisa sacrificada é a organização dos arquivos de design, o que prejudica o handoff para engenharia. Com isso, engenheiros acabam fazendo suposições sobre o que não foi organizado, e o autor diz que isso não é novidade. O texto completo não estava disponível, então este resumo se baseia apenas no título e no resumo do feed.",
+        "why": "Para quem desenvolve, o handoff mal feito gera retrabalho e decisões implícitas no código. Vale cobrar e manter arquivos organizados, com design systems claros, e alinhar suposições com o time de design cedo.",
+        "reason": "Argumenta que designers devem focar em coerência e visão mais ampla, com implicações práticas para a organização do trabalho e a manutenção de design systems e arquivos."
+      }
+    ],
+    "carreira": [
+      {
+        "title": "The Pulse: Anthropic & Microsoft teaming up to stop capable open models?",
+        "url": "https://newsletter.pragmaticengineer.com/p/the-pulse-anthropic-and-microsoft",
+        "source": "The Pragmatic Engineer",
+        "published": "2026-12-10T17:36:16+00:00",
+        "what": "A newsletter The Pulse, do The Pragmatic Engineer, afirma que modelos abertos estão ganhando market share como forma de reduzir os altos gastos com IA. Segundo o autor, Anthropic e Microsoft parecem pressionar por regulação que dificultaria o uso desses modelos, e ele prevê que o objetivo final seria a proibição. Um primeiro projeto de lei, chamado TRACE, foi redigido nos EUA. O texto completo da análise é só para assinantes, então só o sumário estava disponível; a edição também cita um follow-up sobre software factories, um alerta sobre post-quantum cryptography e o criador de Minecraft revendo sua posição sobre IA.",
+        "why": "Se sua estratégia de IA depende de modelos abertos para cortar custos, vale acompanhar o debate regulatório, pois ele pode afetar as opções de arquitetura. Evitar lock-in em um único fornecedor é uma decisão de carreira e de produto.",
+        "reason": "Tensão real entre modelos abertos e modelos fechados, com lobby por regulação que pode afetar quem constrói sobre modelos abertos; é o assunto de mercado mais relevante do dia para quem trabalha com IA."
+      },
+      {
+        "title": "Oregon Layoffs December 2026: WARN Numbers Explained",
+        "url": "https://dev.to/layoffatlas/oregon-layoffs-december-2026-warn-numbers-explained-2201",
+        "source": "DEV Community (career)",
+        "published": "2026-12-11T02:48:25+00:00",
+        "what": "Um post na DEV Community, com dados do registro Layoff Atlas, mostra que o Oregon tem 63 avisos WARN em 2026, cobrindo 2.323 trabalhadores, sem novos registros desde novembro. A média é de cerca de 37 trabalhadores por aviso, contra cerca de 128 em 2025 (7.188 em 56 avisos). O maior aviso é o da Portland Truck Manufacturing Facility, com 387 trabalhadores. Os dados são de fontes secundárias, não de lista oficial do estado, e são planos reportados, não perdas confirmadas. O post não trata especificamente de tecnologia.",
+        "why": "Para quem acompanha o mercado de trabalho, o exemplo mostra como ler dados de WARN com cuidado: o número de avisos pode ficar estável enquanto o tamanho de cada demissão muda bastante. Também lembra de checar a origem dos dados antes de tirar conclusões.",
+        "reason": "Dado concreto e verificável sobre demissões em tecnologia (63 notificações WARN, 2.323 trabalhadores no Oregon), útil para quem acompanha o mercado de trabalho, embora seja um recorte regional."
+      },
+      {
+        "title": "No Dumb Questions: What is local AI? Isn't ChatGPT already on my laptop?",
+        "url": "https://stackoverflow.blog/2026/12/10/no-dumb-questions-local-ai/",
+        "source": "Stack Overflow Blog",
+        "published": "2026-12-10T18:00:00+00:00",
+        "what": "Na coluna No Dumb Questions, do Stack Overflow Blog, Parth Sareen, do Ollama, explica o que é IA local. Ele diz que o ChatGPT roda como aplicativo no computador, mas envia os dados a servidores remotos, enquanto modelos locais rodam inteiramente na máquina, offline e com privacidade. Cita modelos open-weights como GPT-OSS, Gemma e DeepSeek, além de um modelo recente chamado Inkling 2 Mini, descrito como capaz e executável em máquinas pequenas. O texto estava truncado, então os demais motivos para usar IA local não aparecem.",
+        "why": "Saber rodar modelos locais é uma habilidade prática para quem trabalha com LLMs e agentes, útil em casos com dados sensíveis ou custo de API. Experimentar Ollama com um modelo pequeno é um bom ponto de partida.",
+        "reason": "Explica de forma prática o que é IA local e por que rodar modelos no próprio computador importa para desenvolvedores que avaliam privacidade e custos, com fonte técnica (Ollama)."
+      },
+      {
+        "title": "I Stopped Rehearsing My Conference Talk by Feel and Started Reading It Back Like a Pull Request",
+        "url": "https://dev.to/haipeng_notes/i-stopped-rehearsing-my-conference-talk-by-feel-and-started-reading-it-back-like-a-pull-request-dn2",
+        "source": "DEV Community (career)",
+        "published": "2026-12-11T02:38:13+00:00",
+        "what": "Um desenvolvedor relata no DEV Community que ensaiou sua primeira palestra, sobre migrar uma REST API de paginação por páginas para cursor-based, e o ensaio durou 16 minutos para um slot de 12. O feedback dos colegas veio vago, como achar o meio longo demais. Ele transcreveu a gravação com timestamps numa ferramenta de transcrição e viu que a seção de migração ocupava de 2:10 a 9:40. Também contou os fillers como basically e usou o recurso de limpar fala para gerar um rascunho das notas.",
+        "why": "Apresentar em meetups e conferências ajuda a construir reputação na carreira. Tratar o ensaio como code review, com dados objetivos de tempo e vícios de fala, é uma técnica simples para melhorar comunicação técnica.",
+        "reason": "Técnica aplicável de preparação para falar em público (revisar o roteiro como um pull request), útil para quem está começando a dar palestras e vender a própria carreira."
+      }
+    ]
+  },
+  "skill": {
+    "id": "structured-output",
+    "area": "ia",
+    "name": "Saída estruturada com tool use",
+    "level": "intermediário",
+    "links": [
+      {
+        "title": "Tool use (Anthropic)",
+        "url": "https://docs.claude.com/en/docs/build-with-claude/tool-use/overview"
+      }
+    ],
+    "what": "Saída estruturada com tool use é usar o mecanismo de chamada de ferramentas do LLM para forçar a resposta a seguir um formato fixo. Você define uma \"ferramenta\" com um JSON Schema (campos, tipos, enums, campos obrigatórios) e o modelo preenche os argumentos em vez de escrever texto livre. Mesmo assim, o resultado pode vir incompleto ou fora do schema, então o seu código precisa validar e tratar o erro.",
+    "why": "Agentes e pipelines de dados dependem de saídas que o código consegue ler sem adivinhar. Validar com schema e ter um plano para respostas inválidas evita bugs silenciosos em produção.",
+    "steps": [
+      "Escolha uma tarefa pequena de extração, por exemplo transformar o texto de um e-mail de suporte em um objeto com os campos categoria (enum com 3 valores), urgencia (inteiro de 1 a 5) e resumo (string). Escreva o JSON Schema correspondente, com required e additionalProperties false.",
+      "Defina uma ferramenta com esse schema na API do provedor que você já usa, ou em um modelo local (por exemplo via Ollama, se tiver um instalado). Force o uso da ferramenta (tool_choice ou equivalente) e leia os argumentos retornados.",
+      "Valide a resposta no seu código com uma biblioteca de schema, como jsonschema em Python, Pydantic ou Zod. Imprima o erro de validação com clareza quando falhar.",
+      "Implemente um retry com no máximo 2 tentativas: em caso de JSON malformado ou schema inválido, reenvie a conversa incluindo a mensagem de erro de validação e peça a correção. Depois desse limite, devolva um erro explícito ou um valor de fallback.",
+      "Teste com 5 entradas, incluindo uma ambígua e uma vazia. Anote quantas passaram de primeira, quantas precisaram de retry e quantas falharam, e ajuste as descrições dos campos no schema para melhorar."
+    ],
+    "check": "Por que forçar o modelo a chamar uma ferramenta com schema não dispensa a validação no seu código, e o que você deve incluir no retry para aumentar a chance de o modelo corrigir a resposta?"
+  }
+}
