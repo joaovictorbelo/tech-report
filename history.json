@@ -24,6 +24,10 @@
   {
    "id": "structured-output",
    "date": "2026-12-11"
+  },
+  {
+   "id": "model-metrics",
+   "date": "2026-12-12"
   }
  ],
  "items": [
@@ -442,6 +446,82 @@
   {
    "url": "https://dev.to/haipeng_notes/i-stopped-rehearsing-my-conference-talk-by-feel-and-started-reading-it-back-like-a-pull-request-dn2",
    "date": "2026-12-11"
+  },
+  {
+   "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://huggingface.co/blog/training-swarms-part-2",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.databricks.com/blog/instructed-retriever-2-frontier-quality-search-across-enterprise-data",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://towardsdatascience.com/duckdb-scales-vs-athena-v3-on-316-gb-of-tpc-ds-parquet-tested",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.databricks.com/blog/turn-usage-signals-answers-computer-devrev-genie-one",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.kdnuggets.com/can-ai-pass-a-data-science-interview-but-fail-the-actual-job",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/quarkus-4-0",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/cpp-26-contracts-objections",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://vercel.com/changelog/gpt-6-3-astra-now-available-on-ai-gateway",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://www.nngroup.com/articles/ai-ux-getting-started",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://smashingmagazine.com/2026/12/moving-beyond-flat-design-interactive-experiences",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://uxdesign.cc/your-plane-is-built-to-withstand-the-worst-why-isnt-your-product-07f4eb291abc?source=rss----138adf9c44c---4",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/11/dispatches-from-o-reilly-the-interfaces-are-arriving",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://stackoverflow.blog/2026/12/11/turning-watts-into-tokens-without-melting-the-rack",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://dev.to/saarathi_academy/seo-jobs-in-nepal-what-the-work-is-and-which-tools-to-know-e8g",
+   "date": "2026-12-12"
+  },
+  {
+   "url": "https://dev.to/aj0070/never-seen-this-design-prompt-these-15-blocks-already-solve-it-948",
+   "date": "2026-12-12"
   }
  ]
 }

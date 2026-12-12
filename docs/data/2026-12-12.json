@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T03:41:23.981949+00:00",
+  "items": {
+    "ia": [
+      {
+        "title": "Introducing GPT‑6.3 Astra",
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+        "source": "OpenAI News",
+        "published": "2026-12-11T19:00:00+00:00",
+        "what": "A OpenAI apresentou o GPT-6.3 Astra, novo modelo flagship. Segundo a empresa, no Terminal-Bench 4.1 ele supera o Gemini 4 Neon e o Claude Fable 5.2, com um décimo do custo por tarefa do Fable. Ele atinge 89,6% no Vals AI Code Migration, processa áudio diretamente como tokens e codifica frames de vídeo em conjunto, o que usa menos tokens. O uso no ChatGPT Plus, Pro e Business triplica em relação ao GPT-6.2 Astra, e a API fica 25% mais rápida nos modos standard e fast. O texto traz ainda ganhos em frontend e engenharia física. Os benchmarks são divulgados pela própria OpenAI.",
+        "why": "Para quem constrói com LLMs e agentes, o destaque é a eficiência: menos tokens e menor custo por tarefa em effort médio. Vale testar o modelo em migração de código e em tarefas com áudio e vídeo, comparando custo e qualidade com o que você usa hoje.",
+        "reason": "Novo modelo flagship da OpenAI, relevante para quem constrói com LLMs e agentes e precisa avaliar qual modelo usar."
+      },
+      {
+        "title": "GPT-6.3 Astra",
+        "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+        "source": "Simon Willison",
+        "published": "2026-12-11T22:30:41+00:00",
+        "what": "Simon Willison comenta o lançamento do GPT-6.3 Astra. Ele cita que a Artificial Analysis ainda coloca o Claude Fable 5.2 Max um ponto à frente, mas que o Fable gasta cerca de 230 mil tokens de saída a mais por tarefa. Ele destaca o aumento de 3x no uso para assinantes e detalha a Responses API: envio de áudio direto, a ferramenta video_read_call para vídeo e um modo de persistent reasoning que pode rodar até 24 horas. Ele testou o modelo gerando imagens de pelicanos em vários níveis de esforço.",
+        "why": "O vídeo é tool-based: você faz upload ou implementa a execução no cliente, que devolve frames em base64 e áudio. Entender isso ajuda a planejar integrações. O persistent reasoning abre espaço para agentes de longa duração em objetivos multi-etapa.",
+        "reason": "Análise independente de Simon Willison com comparação de benchmarks (Terminal-Bench 4.1) contra Gemini 4 Neon e Claude Fable 5, complementando o anúncio oficial."
+      },
+      {
+        "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
+        "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+        "source": "OpenAI News",
+        "published": "2026-12-11T00:00:00+00:00",
+        "what": "A Mozilla montou um workflow agêntico com o GPT-6 Cyber e encontrou 146 bugs no Firefox em cerca de três semanas, 17 deles de alta severidade. Cada alvo vai para um agente em uma VM própria, com o código-fonte e ferramentas de fuzzing. Uma checagem determinística, como um test case que derruba o navegador, e um segundo agente validam o achado, o que mantém baixa a taxa de falsos positivos. Engenheiros revisam os patches antes do merge. A Mozilla diz achar e corrigir cerca de oito vezes mais bugs que em 2025.",
+        "why": "É um modelo concreto de agente em produção: verificação determinística, um agente revisor e humanos no final do processo. Esse desenho serve para qualquer pipeline de agentes em que falsos positivos custam caro.",
+        "reason": "Caso prático de uso de IA para encontrar bugs reais de segurança (146 no Firefox em cerca de três semanas), com processo de revisão humana descrito."
+      },
+      {
+        "title": "Unpatched critical vulnerabilities in orjson",
+        "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+        "source": "Simon Willison",
+        "published": "2026-12-11T08:30:19+00:00",
+        "what": "A Trail of Bits encontrou vulnerabilidades críticas na orjson, biblioteca de parsing de JSON em Python/C, e não conseguiu que o mantenedor lançasse uma versão corrigida. Simon Willison alerta quem processa JSON de fontes não confiáveis. A orjson tem 227 milhões de downloads mensais e é dependência de vLLM, AutoGPT, Streamlit e DSPy, entre outros. As opções sugeridas são remover a biblioteca ou migrar para o fork meteorjson.",
+        "why": "Muitos projetos de LLM e agentes usam essas ferramentas, então a orjson pode estar no seu projeto como dependência indireta. Verifique a árvore de dependências e avalie a troca, principalmente em serviços que recebem JSON externo.",
+        "reason": "Vulnerabilidades críticas não corrigidas em orjson, biblioteca JSON usada em Python; quem processa JSON não confiável precisa saber do risco."
+      },
+      {
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+        "url": "https://huggingface.co/blog/training-swarms-part-2",
+        "source": "Hugging Face Blog",
+        "published": "2026-12-11T00:00:00+00:00",
+        "what": "A parte 2 da série do Hugging Face sobre construir Agent Swarms do zero pergunta quando vale gastar tokens com comunicação entre agentes. Ela usa uma escada de avaliação com orçamento igual de tokens: solo serial, voto independente de quatro agentes (maj@n) e time com message board antes do voto. O nível mais alto compara com pass@n, que dá crédito se qualquer resposta independente estiver certa. O experimento roda em laptop com o HiddenBench, em que cada agente recebe evidências privadas. O blackboard comum marcou 36,9%. O texto fornecido foi cortado antes das conclusões.",
+        "why": "Dá um método para saber se um sistema multi-agente melhora algo ou só consome mais compute. Compare sempre com baselines de mesmo orçamento antes de adicionar coordenação entre agentes.",
+        "reason": "Discute quando sistemas multiagente com comunicação entre agentes realmente ajudam, tema diretamente útil para desenho de agentes."
+      }
+    ],
+    "dados": [
+      {
+        "title": "Instructed-Retriever-2: frontier-quality search across enterprise data",
+        "url": "https://www.databricks.com/blog/instructed-retriever-2-frontier-quality-search-across-enterprise-data",
+        "source": "Databricks Blog",
+        "published": "2026-12-11T16:00:00+00:00",
+        "what": "A Databricks apresentou o Instructed-Retriever-2, um único modelo de busca agentic que escreve queries e faz rerank de resultados em ativos do workspace (tabelas, dashboards), documentos e apps como Slack, Jira e Google Drive. Segundo a empresa, sozinho ele é mais preciso que GPT-6 Luna, Claude Sonnet 5 e Claude Haiku 5.5, com cerca de metade da latência. Com a nova estratégia Wide & Deep search, que combina busca paralela e iterativa, atinge o maior IR Search Index entre os modelos testados e é até 2x mais rápido que modelos de ponta, a uma fração do custo. O modelo já roda no Genie Agents e no Genie One.",
+        "why": "Mostra uma tendência prática: treinar um modelo pequeno e específico para a etapa de busca pode superar LLMs generalistas em custo e latência. Para quem constrói agentes, vale pensar no retrieval como um componente dedicado, que devolve ao agente principal só a evidência relevante e poupa contexto. Os números vêm da própria Databricks.",
+        "reason": "Instructed-Retriever-2 é um modelo de busca agêntica para dados corporativos, com aplicação direta para quem constrói RAG e agentes de recuperação sobre dados internos."
+      },
+      {
+        "title": "DuckDB Scales vs. Athena v3 on 316 GB of TPC-DS Parquet, Tested",
+        "url": "https://towardsdatascience.com/duckdb-scales-vs-athena-v3-on-316-gb-of-tpc-ds-parquet-tested/",
+        "source": "Towards Data Science",
+        "published": "2026-12-11T14:00:00+00:00",
+        "what": "O Towards Data Science publicou uma comparação entre o preview do Athena baseado em DuckDB e o Athena v3, usando 316 GB de dados TPC-DS em Parquet, distribuídos em 1.837 arquivos. O teste usou uma reserva dedicada de 16 DPU e um harness reproduzível em PowerShell. O texto completo do artigo não estava disponível, então não há resultados de desempenho para relatar aqui.",
+        "why": "Se você trabalha com análise sobre Parquet em data lakes, o tema é relevante: comparar engines com benchmark reproduzível ajuda a decidir entre opções de consulta. Vale ler o artigo original para ver os números e a metodologia antes de tirar conclusões.",
+        "reason": "Teste reproduzível comparando DuckDB e Athena v3 em 316 GB de Parquet, com metodologia e números úteis para decidir a arquitetura de consultas analíticas."
+      },
+      {
+        "title": "Turn usage signals into answers with Computer, by DevRev, in Genie One",
+        "url": "https://www.databricks.com/blog/turn-usage-signals-answers-computer-devrev-genie-one",
+        "source": "Databricks Blog",
+        "published": "2026-12-10T23:00:00+00:00",
+        "what": "A Databricks anunciou que o Computer, da DevRev, está disponível como servidor MCP no Databricks Marketplace para uso no Genie One. Ele é instalado como serviço governado pelo Unity Catalog, que define quem pode chamá-lo, enquanto o Unity Gateway controla quais ferramentas ficam expostas e registra as chamadas em tabelas de auditoria. No exemplo do post, o Genie One identifica uma queda de 35% no uso de API de uma conta e o agente busca no Computer o ticket e a issue de engenharia relacionados, sem concluir causalidade, já que outras seis contas caíram igual. Os dados do exemplo são ilustrativos.",
+        "why": "É um caso concreto de MCP aplicado a dados corporativos: cruzar métricas do lakehouse com contexto operacional, com permissões e auditoria. Também mostra um bom padrão de agente, que cita evidências e admite quando os dados não confirmam uma hipótese.",
+        "reason": "Mostra como agentes de linguagem natural respondem perguntas sobre dados governados, um padrão prático de análise self-service com Genie."
+      },
+      {
+        "title": "Can AI Pass a Data Science Interview but Fail the Actual Job?",
+        "url": "https://www.kdnuggets.com/can-ai-pass-a-data-science-interview-but-fail-the-actual-job",
+        "source": "KDnuggets",
+        "published": "2026-12-11T15:00:00+00:00",
+        "what": "O KDnuggets testou o Claude Sonnet 5.5 em três questões de SQL do StrataScratch, cada uma em duas versões: o enunciado completo de entrevista e uma mensagem de Slack apressada, sem fórmula nem formato de saída. Foram 12 sessões independentes sobre um banco DuckDB somente leitura. O Claude calculou o resultado central corretamente em todas, e a diferença apareceu na explicação e nas premissas. No caso de receita mensal, um resumo disse que a receita terminou o ano \"about where it started\", embora dezembro estivesse 16,5% abaixo de janeiro. O teste é um piloto estreito: um modelo, três problemas e tabelas de 31 a 100 linhas.",
+        "why": "O ponto útil é que acertar a conta não basta: em pedidos ambíguos, a qualidade está em definir métricas, explicitar premissas e comunicar sem suavizar o resultado. Ao usar LLMs em análise de dados, revise a interpretação, não só o SQL.",
+        "reason": "Testa IA em perguntas ambíguas de negócio, o que ajuda a calibrar expectativas sobre o que modelos realmente entregam em trabalho de data science."
+      }
+    ],
+    "dev": [
+      {
+        "title": "Quarkus Releases Version 4.0 with Vert.x 5, Hibernate ORM 8, Quarkus Data, and More",
+        "url": "https://www.infoq.com/news/2026/12/quarkus-4-0/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-11T16:09:00+00:00",
+        "what": "A equipe do Quarkus lançou a versão 4.0, a primeira major desde a 3.0, de abril de 2023. O Java 21 passou a ser o mínimo (Java 25 é o recomendado), e a stack migrou para Vert.x 5, Netty 4.2, Jackson 3, CDI 5.0 e Hibernate ORM 8. Entre as novidades estão o Quarkus Data (experimental, com repositórios Jakarta Data validados em compilação), o quarkus-http3 (experimental, exige TLS), endpoints REST bloqueantes em virtual threads por uma única propriedade de build e um dashboard de Observability no Dev UI. Os pacotes do Jackson mudaram de com.fasterxml.jackson para tools.jackson, e o OpenTelemetry passou a amostrar 10% dos traces fora do dev mode. A atualização pode ser feita com quarkus update, e a 3.40 LTS recebe correções até setembro de 2027.",
+        "why": "Quem usa Quarkus ou Java no backend deve planejar a migração, sobretudo por causa do Jackson 3 e dos callbacks removidos no Vert.x. Também vale testar virtual threads e o Micrometer Observation para instrumentar métricas e traces com um só código.",
+        "reason": "Quarkus 4.0 é a primeira major desde 2023 e traz mudanças concretas para quem usa Java: Java 21 como mínimo, Vert.x 5, Hibernate ORM 8 e Jackson 3, exigindo planejamento de migração."
+      },
+      {
+        "title": "C++26 Draft Reopened Over Contracts Objections, Now Finalized Again",
+        "url": "https://www.infoq.com/news/2026/12/cpp-26-contracts-objections/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+        "source": "InfoQ",
+        "published": "2026-12-11T22:00:00+00:00",
+        "what": "Pela primeira vez na história do C++, o draft do C++26, finalizado em março, perdeu a votação dos national bodies e voltou ao comitê ISO. A maioria das objeções era sobre Contracts, e cinco national bodies votaram Disapprove por causa deles. O comitê rejeitou remover Contracts, mas adotou uma extensão com o label pre<enforced>(p), que garante a execução do contrato e interrompe o programa se for violado, independentemente do build. O draft revisado também traz melhorias em std::execution, em reflection com modules e em structural types, como string_view, span e tuple como parâmetros de template. Para o C++29 foram aprovados std::optional::get_ptr(), views::slice e std::ranges::any_view. O texto não confirma se o draft revisado passará nas próximas votações.",
+        "why": "Acompanhar o debate sobre Contracts ajuda a entender como o padrão do C++ evolui e o que esperar de tratamento de erros e segurança na linguagem. Para quem trabalha com C++, as mudanças em reflection e templates já indicam o que deve chegar.",
+        "reason": "O C++26 perdeu a votação de corpos nacionais pela primeira vez na história, com objeções centradas em Contracts; isso afeta o rumo da linguagem e o que chega aos compiladores."
+      },
+      {
+        "title": "GPT-6.3 Astra now available on AI Gateway",
+        "url": "https://vercel.com/changelog/gpt-6-3-astra-now-available-on-ai-gateway",
+        "source": "Vercel",
+        "published": "2026-12-11T00:00:00+00:00",
+        "what": "A Vercel anunciou que o GPT-6.3 Astra, da OpenAI, está disponível no AI Gateway. O modelo é voltado a código, engenharia e trabalho profissional, com frontend mais responsivo, melhor desempenho em migração de código e menos recusas desnecessárias. Em codebases existentes, segue melhor as convenções do projeto e tende a corrigir um teste que não roda em vez de parar para perguntar. Suporta reasoning effort configurável até max, structured outputs, tool calling e Zero Data Retention. Há também o modo rápido openai/gpt-6.3-astra-fast. Funciona com o AI SDK, a Chat Completions API compatível com OpenAI, a Responses API e agentes como Claude Code, Codex e Cursor. O AI Gateway repassa o preço do provedor, sem markup.",
+        "why": "Se você já usa o AI Gateway, basta trocar o nome do modelo para testar o Astra em tarefas de frontend e migração. Dá para comparar custo e qualidade sem mudar de API.",
+        "reason": "GPT-6.3 Astra ficou disponível no AI Gateway da Vercel, com melhorias em design de frontend e projetos longos, relevante para quem usa LLMs em desenvolvimento de software."
+      }
+    ],
+    "design": [
+      {
+        "title": "AI for UX: Getting Started with 6 Core Proficiencies",
+        "url": "https://www.nngroup.com/articles/ai-ux-getting-started/?utm_source=rss&utm_medium=feed&utm_campaign=rss-syndication",
+        "source": "Nielsen Norman Group",
+        "published": "2026-12-11T18:00:00+00:00",
+        "what": "O Nielsen Norman Group publicou um guia com 6 competências básicas para usar IA no trabalho de UX, partindo da ideia de que usar IA com frequência não significa usar bem. A primeira é identificar tarefas adequadas, mapeando-as por frequência e precisão: o ideal para começar é automatizar o que é frequente e tolera um resultado apenas bom, como texto provisório para wireframe. A segunda é escolher a ferramenta certa entre apps standalone, IA embutida em outro app (plugins do Figma, Notion AI) e IDEs, e ajustar o nível do modelo para não gastar tokens à toa. O texto fornecido foi cortado antes das demais competências.",
+        "why": "Dá um critério prático para decidir o que delegar à IA: comece por tarefas frequentes e de baixa precisão, e exija revisão nas de alta precisão. Vale escolher uma tarefa dessa semana e entregá-la à IA na próxima vez que ela aparecer.}",
+        "reason": "Guia prático da NN/g com 6 proficiências para usar IA no trabalho de UX, diretamente aplicável ao fluxo de design do leitor."
+      },
+      {
+        "title": "The Secret Of Tomorrow: Moving Beyond Flat Design To Interactive Experiences",
+        "url": "https://smashingmagazine.com/2026/12/moving-beyond-flat-design-interactive-experiences/",
+        "source": "Smashing Magazine",
+        "published": "2026-12-11T08:00:00+00:00",
+        "what": "Em artigo na Smashing Magazine, Soumyo Chaki revisita a evolução do UI design: skeuomorphism, flat design, neumorphism, glassmorphism e o Liquid Glass da Apple. Ele lembra que a Apple apresentou o Liquid Glass em junho 2025 e o lançou com o iOS 26 em 15 de setembro de 2025, estendendo-o a iPadOS, macOS, watchOS e tvOS. Segundo o autor, a Apple o refinou com base no feedback dos usuários e adicionou controles para ajustar transparência e densidade visual. A tese é que nenhum desses estilos ficou irrelevante e que combinar o melhor de cada um gera interfaces mais interativas e acessíveis.",
+        "why": "Mostra que tendências visuais vão e vêm, mas a clareza de interação continua sendo o critério central. Ao desenhar interfaces ou design systems, vale avaliar cada estilo pela usabilidade e pela acessibilidade, não só pela estética.",
+        "reason": "Análise de tendências de estilo de UI (skeuomorphism, flat, glassmorphism, Liquid Glass) com orientação sobre quando cada abordagem funciona, útil para decisões de design system."
+      },
+      {
+        "title": "Your plane is built to withstand the worst. Why isn’t your product?",
+        "url": "https://uxdesign.cc/your-plane-is-built-to-withstand-the-worst-why-isnt-your-product-07f4eb291abc?source=rss----138adf9c44c---4",
+        "source": "UX Collective",
+        "published": "2026-12-11T18:51:45+00:00",
+        "what": "O UX Collective publicou o artigo \"Your plane is built to withstand the worst. Why isn't your product?\", que traz lições da aviação sobre como falhar da melhor forma. O texto completo não estava disponível, então só o título e o resumo do feed permitem dizer que ele compara a engenharia de segurança dos aviões com o design de produtos.",
+        "why": "O tema sugere pensar em falhas e em cenários extremos desde o início do design de produto. Se quiser aprofundar, leia o artigo original, pois aqui não há detalhes além do título e do resumo.",
+        "reason": "Lições da aviação sobre falhas e resiliência podem informar como projetar produtos que lidam bem com erros, embora seja mais conceitual."
+      }
+    ],
+    "carreira": [
+      {
+        "title": "Dispatches from O'Reilly: The interfaces are arriving",
+        "url": "https://stackoverflow.blog/2026/12/11/dispatches-from-o-reilly-the-interfaces-are-arriving/",
+        "source": "Stack Overflow Blog",
+        "published": "2026-12-11T16:26:38+00:00",
+        "what": "Em dezembro de 2025, a Anthropic doou o Model Context Protocol (MCP) à Agentic AI Foundation, fundo ligado à Linux Foundation cofundado por Anthropic, Block e OpenAI, com apoio de Google, Microsoft, AWS, Cloudflare e Bloomberg. Seis meses antes, o Google havia entregado o protocolo Agent2Agent (A2A) à mesma família de fundações. O A2A chegou à v1.0 em abril de 2026, com mais de 150 organizações apoiadoras. O MCP citava mais de 97 milhões de downloads mensais de SDK e mais de 10 mil servers ativos. O AGENTS.md também entrou como projeto fundador, e as convenções de OpenTelemetry para IA generativa ainda não são estáveis.",
+        "why": "Saber MCP e A2A vira diferencial de mercado: uma integração feita uma vez, como um MCP server para um sistema interno de tickets, serve vários IDEs e agentes. Vale aprender o protocolo, incluindo a autorização com OAuth 2.1 e PKCE, e tratar integrações de agentes como código com dono, versão e testes.",
+        "reason": "Explica quais padrões de interoperabilidade de agentes estão mudando, algo diretamente aplicável a quem constrói agentes de IA e precisa integrá-los a outras ferramentas."
+      },
+      {
+        "title": "Turning watts into tokens without melting the rack",
+        "url": "https://stackoverflow.blog/2026/12/11/turning-watts-into-tokens-without-melting-the-rack/",
+        "source": "Stack Overflow Blog",
+        "published": "2026-12-11T08:40:00+00:00",
+        "what": "Em episódio de podcast do Stack Overflow, Ryan conversa com Mike Freedman, cofundador e CTO da Tiger Data. Os temas são a migração de data centers do resfriamento a ar para o líquido, por causa da densidade crescente dos racks, e os gargalos de energia e a reindustrialização que moldam a infraestrutura de IA. Também se discute por que a telemetria industrial em tempo real exige bancos operacionais feitos para velocidade. A Tiger Data constrói uma plataforma sobre Postgres para telemetria e séries temporais, com parceria com a Inductive Automation (Ignition). O texto disponível é curto e traz só a descrição do episódio.",
+        "why": "Mostra que a demanda de IA chega à infraestrutura física e abre espaço para quem trabalha com dados de séries temporais e monitoramento. Para quem busca carreira em dados, Postgres e telemetria em tempo real são uma área para acompanhar.",
+        "reason": "Mostra como densidade de racks, resfriamento líquido e gargalos de energia condicionam a infraestrutura de IA, dando contexto de mercado para quem trabalha com ML em escala."
+      },
+      {
+        "title": "SEO jobs in Nepal: what the work is, and which tools to know",
+        "url": "https://dev.to/saarathi_academy/seo-jobs-in-nepal-what-the-work-is-and-which-tools-to-know-e8g",
+        "source": "DEV Community (career)",
+        "published": "2026-12-12T03:01:52+00:00",
+        "what": "Um post analisou nove vagas de SEO no Nepal, publicadas de fim de 2024 a 2026 em sites como Merojob e Kumari Job. Google Search Console e Google Analytics apareceram nas nove. Ahrefs e SEMrush apareceram em oito, WordPress em sete e HTML ou CSS básico em cinco. Sete pediam um ano ou mais de experiência, e uma vaga de setembro de 2026 pedia pesquisa em ChatGPT Search, Perplexity, Gemini e Bing Copilot. O autor, que vende um curso, recomenda montar um site próprio de dez pagas, registrá-lo no Search Console e acompanhar os resultados por oito semanas.",
+        "why": "O método vale para qualquer área: ler vagas reais, contar quais ferramentas se repetem e criar um projeto próprio com números reais como prova de experiência. Para quem trabalha com web, SEO técnico e visibilidade em buscadores de IA complementam o perfil.",
+        "reason": "Traz um caminho concreto e gratuito de entrada em vagas de SEO (Search Console e Analytics), com recomendação prática de aprendizado em um site próprio."
+      },
+      {
+        "title": "Never Seen This Design Prompt? These 15 Blocks Already Solve It",
+        "url": "https://dev.to/aj0070/never-seen-this-design-prompt-these-15-blocks-already-solve-it-948",
+        "source": "DEV Community (career)",
+        "published": "2026-12-12T01:54:31+00:00",
+        "what": "Um post da série de System Design no DEV Community argumenta que, diante de um enunciado inédito como projetar um serviço de rastreio de encomendas, basta combinar 15 blocos recorrentes. Entre eles estão load balancer com servers stateless, replicação, cache, CDN, sharding, consistent hashing, filas, idempotência, rate limiting e WebSockets. O método é estimar primeiro, calculando QPS médio e de pico, armazenamento e banda, e deixar os números indicarem os blocos. No exemplo, 20 milhões de encomendas por dia levam a sharding por código de rastreio, fila com retries para notificações e armazenamento em memória para localização.",
+        "why": "Para entrevistas de system design, vale decorar o raciocínio, não os desenhos famosos: estime, escolha blocos, diga o custo de cada um, como staleness, lag e duplicatas, e feche com gargalos e falhas. Usar a ordem cache, replicação e só depois sharding evita superengenharia.",
+        "reason": "Oferece uma estratégia prática de preparação para entrevistas de design de sistemas, reaproveitando blocos recorrentes em problemas novos."
+      }
+    ]
+  },
+  "skill": {
+    "id": "model-metrics",
+    "area": "dados",
+    "name": "Métricas de classificação",
+    "level": "básico",
+    "links": [
+      {
+        "title": "Avaliação de modelos (scikit-learn)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+      }
+    ],
+    "what": "Métricas de classificação medem como um modelo acerta ao separar classes, como fraude e não fraude. Precisão responde: dos casos que o modelo marcou como positivos, quantos eram de fato positivos. Recall responde: dos positivos reais, quantos o modelo encontrou. O F1 resume os dois em um número (média harmônica), e as curvas PR e ROC mostram como essas métricas mudam conforme você move o limiar de decisão.",
+    "why": "Acurácia engana quando uma classe é rara, e um modelo que sempre responde \"não fraude\" pode ter 99% de acurácia e ser inútil. Escolher a métrica pelo custo de cada erro (falso positivo versus falso negativo) é o que faz um modelo ou um classificador baseado em LLM servir ao produto de verdade.",
+    "steps": [
+      "Abra um notebook (Colab gratuito ou Jupyter local) e gere um dataset desbalanceado com scikit-learn: make_classification com weights=[0.95, 0.05]. Separe em treino e teste com stratify.",
+      "Treine uma LogisticRegression e calcule accuracy, precision, recall e F1 no teste. Depois compare com um DummyClassifier(strategy='most_frequent') e observe como a acurácia dele parece boa enquanto o recall é zero.",
+      "Use predict_proba e varie o limiar (0.2, 0.5, 0.8). Para cada um, imprima precisão e recall e a matriz de confusão. Anote como um limiar menor aumenta recall e derruba precisão.",
+      "Plote a curva PR (PrecisionRecallDisplay) e a curva ROC (RocCurveDisplay) do mesmo modelo. Compare o aspecto das duas: note que a ROC parece otimista com a classe rara, enquanto a PR é mais exigente.",
+      "Escreva duas linhas para dois cenários, triagem de câncer e filtro de spam: qual erro custa mais, qual métrica você priorizaria e qual limiar escolheria."
+    ],
+    "check": "Em um sistema que detecta fraude em que apenas 1% das transações são fraudulentas, por que a acurácia não serve como métrica principal, e que métrica você priorizaria se deixar passar uma fraude custa muito mais do que investigar um alarme falso?"
+  }
+}
